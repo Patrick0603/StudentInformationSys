@@ -1,0 +1,54 @@
+@model StudentInformationSys.Models.FacultyMember
+@{
+    ViewData["Title"] = "Faculty Details";
+}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-person-badge-fill me-2"></i>@Model.FullName</h5>
+                <div>
+                    <a asp-action="AssignSubjects" asp-route-id="@Model.Id" class="btn btn-sm btn-light me-1"><i class="bi bi-journal-plus me-1"></i>Assign Subjects</a>
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-light"><i class="bi bi-pencil me-1"></i>Edit</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6"><strong>Employee Code</strong><p>@(Model.EmployeeCode ?? "—")</p></div>
+                    <div class="col-md-6"><strong>Email</strong><p>@(Model.Email ?? "—")</p></div>
+                    <div class="col-md-6"><strong>Phone</strong><p>@(Model.Phone ?? "—")</p></div>
+                    <div class="col-md-6"><strong>Gender</strong><p>@(Model.Gender?.Name ?? "—")</p></div>
+                    <div class="col-md-6"><strong>Faculty</strong><p>@(Model.Department?.Name ?? "—")</p></div>
+                    <div class="col-md-6"><strong>College</strong><p>@(Model.Department?.College?.Name ?? "—")</p></div>
+                    <div class="col-md-6"><strong>Course</strong><p>@(Model.Course?.Name ?? "—")</p></div>
+                    <div class="col-md-6"><strong>Date of Birth</strong><p>@(Model.DateOfBirth?.ToString("dd MMM yyyy") ?? "—")</p></div>
+                    <div class="col-md-6"><strong>Joining Date</strong><p>@(Model.JoiningDate?.ToString("dd MMM yyyy") ?? "—")</p></div>
+                    <div class="col-md-6"><strong>Qualification</strong><p>@(Model.Qualification ?? "—")</p></div>
+                    <div class="col-md-6"><strong>Specialization</strong><p>@(Model.Specialization ?? "—")</p></div>
+                    <div class="col-12"><strong>Address</strong><p>@(Model.Address ?? "—")</p></div>
+                </div>
+
+                <h6 class="fw-bold border-bottom pb-2">Assigned Subjects (@Model.Subjects.Count)</h6>
+                @if (Model.Subjects.Any())
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var s in Model.Subjects)
+                        {
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>@s.Name @(s.Code != null ? $"({s.Code})" : "")</span>
+                                <span class="badge @(s.IsActive ? "bg-success" : "bg-secondary")">@(s.IsActive ? "Active" : "Inactive")</span>
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="text-muted">No subjects assigned.</p>
+                }
+            </div>
+            <div class="card-footer bg-transparent">
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+            </div>
+        </div>
+    </div>
+</div>

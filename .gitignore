@@ -1,0 +1,33 @@
+## Ignore Visual Studio & .NET build artifacts
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+PublishOutput/
+publish/
+
+## Visual Studio Cache and User Settings
+.vs/
+*.user
+*.userosscache
+*.suo
+*.userprefs
+*.sln.docstates
+
+## Rider & VS Code Configuration
+.idea/
+.vscode/
+
+## Operating System files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+## Log files
+*.log
+
+## SQL Server files
+App_Data/*.mdf
+App_Data/*.ldf
+App_Data/*.sdf

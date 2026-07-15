@@ -1,0 +1,117 @@
+@model StudentInformationSys.Models.PaperPattern
+@{
+    ViewData["Title"] = "Paper Pattern Details";
+}
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2>Paper Pattern Details</h2>
+        <p class="text-muted mb-0">Structural rules and constraints configured for this template</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit Pattern</a>
+    </div>
+</div>
+
+<div class="row g-3 mt-2">
+    <div class="col-12 col-md-4">
+        <div class="kpi-card">
+            <h4 class="mb-3">General Information</h4>
+            <table class="table table-borderless align-middle mb-0">
+                <tr>
+                    <td class="text-muted" style="width: 40%;">Name:</td>
+                    <td><strong>@Model.Name</strong></td>
+                </tr>
+                <tr>
+                    <td class="text-muted">Faculty:</td>
+                    <td>@Model.Department?.Name</td>
+                </tr>
+                <tr>
+                    <td class="text-muted">Course:</td>
+                    <td>@Model.Course?.Name</td>
+                </tr>
+                <tr>
+                    <td class="text-muted">Subject:</td>
+                    <td>@Model.Subject?.Name (@Model.Subject?.Code)</td>
+                </tr>
+                <tr>
+                    <td class="text-muted">Semester:</td>
+                    <td>@Model.Semester?.Name</td>
+                </tr>
+                <tr>
+                    <td class="text-muted">Exam Type:</td>
+                    <td><span class="badge bg-secondary">@Model.ExamType</span></td>
+                </tr>
+                <tr>
+                    <td class="text-muted">Class/Year:</td>
+                    <td>@(string.IsNullOrWhiteSpace(Model.ClassYear) ? "Any" : Model.ClassYear)</td>
+                </tr>
+                <tr>
+                    <td class="text-muted">Total Marks:</td>
+                    <td><strong class="text-primary">@Model.TotalMarks Marks</strong></td>
+                </tr>
+                <tr>
+                    <td class="text-muted">Duration:</td>
+                    <td>@Model.DurationMinutes Minutes</td>
+                </tr>
+                <tr>
+                    <td class="text-muted">Created By:</td>
+                    <td>@(Model.CreatedBy?.FullName ?? "System")</td>
+                </tr>
+                <tr>
+                    <td class="text-muted">Created Date:</td>
+                    <td>@Model.CreatedDate.ToString("g")</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-8">
+        <div class="kpi-card">
+            <h4 class="mb-3">Sections Configuration</h4>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Section Name</th>
+                            <th>Question Count</th>
+                            <th>Marks Per Question</th>
+                            <th>Total Section Marks</th>
+                            <th>Question Type</th>
+                            <th>Allowed BT Levels</th>
+                            <th>Allowed Difficulties</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var sec in Model.Sections.OrderBy(s => s.SectionName))
+                        {
+                            <tr>
+                                <td><strong>@sec.SectionName</strong></td>
+                                <td>@sec.QuestionCount</td>
+                                <td>@sec.MarksPerQuestion</td>
+                                <td><strong>@(sec.QuestionCount * sec.MarksPerQuestion) Marks</strong></td>
+                                <td>
+                                    @if (sec.QuestionType == "MCQ")
+                                    {
+                                        <span class="badge bg-info">MCQ Only</span>
+                                    }
+                                    else if (sec.QuestionType == "Text")
+                                    {
+                                        <span class="badge bg-success">Text Only</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">All Types</span>
+                                    }
+                                </td>
+                                <td>@(string.IsNullOrWhiteSpace(sec.BTLevelDistribution) ? "Any" : sec.BTLevelDistribution)</td>
+                                <td>@(string.IsNullOrWhiteSpace(sec.DifficultyDistribution) ? "Any" : sec.DifficultyDistribution)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

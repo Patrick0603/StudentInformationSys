@@ -1,0 +1,235 @@
+@model StudentInformationSys.Models.ViewModels.GeneratedQuestionViewModel
+@{
+    ViewData["Title"] = "Review AI Generated Questions";
+}
+
+<div class="px-2 py-3">
+    <div class="mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold mb-1" style="background: linear-gradient(45deg, #198754, #0dcaf0); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                <i class="bi bi-shield-check text-success me-2"></i>Review AI Generated Questions
+            </h2>
+            <p class="text-muted mb-0">
+                Generated for Question Bank: <span class="fw-bold text-dark">@Model.SubjectName</span> | Semester: <span class="fw-bold text-dark">@Model.SemesterName</span>
+            </p>
+        </div>
+        <div>
+            <button type="button" class="btn btn-outline-secondary me-2" id="selectAllBtn"><i class="bi bi-check2-all me-1"></i>Select All</button>
+            <button type="button" class="btn btn-outline-secondary" id="deselectAllBtn"><i class="bi bi-x-circle me-1"></i>Deselect All</button>
+        </div>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger border-0 shadow-sm" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Error"]
+        </div>
+    }
+
+    <form asp-controller="AIQuestionGeneration" asp-action="ApproveAndSave" method="post" id="approveForm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="QuestionBankId" />
+
+        <div class="row">
+            <div class="col-lg-9">
+                @for (int i = 0; i < Model.Questions.Count; i++)
+                {
+                    var isMcq = Model.Questions[i].QuestionType == "MCQ";
+                    <div class="card mb-4 border-0 shadow-sm question-card transition-all" id="card-@i" style="border-radius: 16px; border-left: 5px solid #198754 !important;">
+                        <div class="card-header bg-light p-3 d-flex justify-content-between align-items-center" style="border-top-left-radius: 16px; border-top-right-radius: 16px;">
+                            <div class="d-flex align-items-center">
+                                <input type="checkbox" asp-for="Questions[i].IsSelected" class="form-check-input me-2 question-check" data-index="@i" style="width: 1.4rem; height: 1.4rem; cursor: pointer;" />
+                                <span class="fw-bold text-dark fs-5">Question #@(i + 1)</span>
+                            </div>
+                            <div style="width: 150px;">
+                                <select asp-for="Questions[i].QuestionType" class="form-select form-select-sm border-2 type-select" data-index="@i">
+                                    <option value="Text">Descriptive (Text)</option>
+                                    <option value="MCQ">MCQ</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-4 col-sm-6">
+                                    <label class="form-label small fw-bold text-muted">Unit</label>
+                                    <input type="text" asp-for="Questions[i].Unit" class="form-control form-control-sm border-2" placeholder="e.g. Unit 1" />
+                                </div>
+                                <div class="col-md-4 col-sm-6">
+                                    <label class="form-label small fw-bold text-muted">Topic</label>
+                                    <input type="text" asp-for="Questions[i].Topic" class="form-control form-control-sm border-2" placeholder="e.g. Recursion" />
+                                </div>
+                                <div class="col-md-2 col-sm-4">
+                                    <label class="form-label small fw-bold text-muted">BT Level</label>
+                                    <select asp-for="Questions[i].BTLevel" class="form-select form-select-sm border-2">
+                                        <option value="BT1">BT1 (Remembering)</option>
+                                        <option value="BT2">BT2 (Understanding)</option>
+                                        <option value="BT3">BT3 (Applying)</option>
+                                        <option value="BT4">BT4 (Analyzing)</option>
+                                        <option value="BT5">BT5 (Evaluating)</option>
+                                        <option value="BT6">BT6 (Creating)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2 col-sm-4">
+                                    <label class="form-label small fw-bold text-muted">Difficulty</label>
+                                    <select asp-for="Questions[i].Difficulty" class="form-select form-select-sm border-2">
+                                        <option value="Easy">Easy</option>
+                                        <option value="Medium">Medium</option>
+                                        <option value="Hard">Hard</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Question Text -->
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold text-muted">Question Text</label>
+                                <textarea asp-for="Questions[i].QuestionText" class="form-control border-2" rows="3" placeholder="Enter the question description here..."></textarea>
+                                <span asp-validation-for="Questions[i].QuestionText" class="text-danger small"></span>
+                            </div>
+
+                            <!-- MCQ Block -->
+                            <div class="mcq-block @(isMcq ? "" : "d-none")" id="mcq-block-@i" style="background-color: #f8f9fa; border-radius: 12px; padding: 1.5rem; border: 1px solid #dee2e6;">
+                                <h6 class="fw-bold mb-3 text-secondary"><i class="bi bi-list-task me-1"></i>Multiple Choice Options</h6>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-white border-2">A</span>
+                                            <input type="text" asp-for="Questions[i].Option1" class="form-control border-2" placeholder="Option A" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-white border-2">B</span>
+                                            <input type="text" asp-for="Questions[i].Option2" class="form-control border-2" placeholder="Option B" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-white border-2">C</span>
+                                            <input type="text" asp-for="Questions[i].Option3" class="form-control border-2" placeholder="Option C" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-white border-2">D</span>
+                                            <input type="text" asp-for="Questions[i].Option4" class="form-control border-2" placeholder="Option D" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mt-3">
+                                        <label class="form-label small fw-bold text-muted">Correct Option</label>
+                                        <select asp-for="Questions[i].CorrectOption" class="form-select border-2">
+                                            <option value="">-- Choose Correct Option --</option>
+                                            <option value="1">Option A</option>
+                                            <option value="2">Option B</option>
+                                            <option value="3">Option C</option>
+                                            <option value="4">Option D</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Sticky Right Actions Panel -->
+            <div class="col-lg-3">
+                <div class="card border-0 shadow-sm sticky-top" style="top: 20px; border-radius: 16px; background-color: #ffffff; z-index: 100;">
+                    <div class="card-body p-4 text-center">
+                        <i class="bi bi-journal-check text-success" style="font-size: 3rem;"></i>
+                        <h5 class="fw-bold mt-3 text-dark">Save Drafts</h5>
+                        <p class="text-muted small">Select the questions you want to keep, verify their details, and save them permanently to the question bank.</p>
+                        
+                        <hr class="my-4" />
+
+                        <div class="d-flex justify-content-between mb-3 text-muted small">
+                            <span>Selected:</span>
+                            <span class="fw-bold text-success fs-6" id="selectedCount">0</span>
+                        </div>
+
+                        <button type="submit" class="btn btn-success btn-lg px-4 w-100 shadow-sm" style="border-radius: 12px; font-weight: 700;">
+                            <i class="bi bi-save me-2"></i>Approve & Save
+                        </button>
+                        
+                        <a asp-action="Create" class="btn btn-outline-danger mt-2 w-100" style="border-radius: 12px;">
+                            <i class="bi bi-x-circle me-1"></i>Discard All
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var checks = document.querySelectorAll('.question-check');
+            var selectAllBtn = document.getElementById('selectAllBtn');
+            var deselectAllBtn = document.getElementById('deselectAllBtn');
+            var selectedCount = document.getElementById('selectedCount');
+            var typeSelects = document.querySelectorAll('.type-select');
+
+            // Toggle border styling and select counts
+            function updateCardStyles() {
+                var count = 0;
+                checks.forEach(function (chk) {
+                    var idx = chk.getAttribute('data-index');
+                    var card = document.getElementById('card-' + idx);
+                    if (chk.checked) {
+                        card.style.borderLeftColor = "#198754";
+                        card.style.opacity = "1";
+                        count++;
+                    } else {
+                        card.style.borderLeftColor = "#dee2e6";
+                        card.style.opacity = "0.7";
+                    }
+                });
+                selectedCount.textContent = count;
+            }
+
+            checks.forEach(function (chk) {
+                chk.addEventListener('change', updateCardStyles);
+            });
+
+            // Select all / deselect all
+            selectAllBtn.addEventListener('click', function () {
+                checks.forEach(function (chk) { chk.checked = true; });
+                updateCardStyles();
+            });
+
+            deselectAllBtn.addEventListener('click', function () {
+                checks.forEach(function (chk) { chk.checked = false; });
+                updateCardStyles();
+            });
+
+            // Toggle MCQ layout based on selected question type
+            typeSelects.forEach(function (sel) {
+                sel.addEventListener('change', function () {
+                    var idx = sel.getAttribute('data-index');
+                    var mcqBlock = document.getElementById('mcq-block-' + idx);
+                    if (sel.value === 'MCQ') {
+                        mcqBlock.classList.remove('d-none');
+                    } else {
+                        mcqBlock.classList.add('d-none');
+                    }
+                });
+            });
+
+            // Run initial styles
+            updateCardStyles();
+        });
+    </script>
+    <style>
+        .transition-all {
+            transition: all 0.2s ease-in-out;
+        }
+        .question-card {
+            border-left: 5px solid #dee2e6 !important;
+        }
+        .sticky-top {
+            position: -webkit-sticky;
+            position: sticky;
+            top: 20px;
+        }
+    </style>
+}

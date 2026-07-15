@@ -1,0 +1,255 @@
+@model StudentInformationSys.Models.ViewModels.QuestionBulkEntryViewModel
+@{
+    ViewData["Title"] = "Bulk Entry Questions";
+    int questionBankId = Model.QuestionBankId;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0"><i class="bi bi-grid-3x3-gap-fill me-2 text-success"></i>Bulk Entry Questions</h4>
+    <a asp-action="Index" asp-route-questionBankId="@questionBankId" class="btn btn-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <form asp-action="BulkCreate" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="QuestionBankId" value="@questionBankId" />
+            
+            <div class="alert alert-info border-0 shadow-sm mb-3">
+                <i class="bi bi-info-circle-fill me-2"></i>
+                Enter multiple questions below. You can add more questions using the "Add Question" button.
+            </div>
+
+            <div id="questionsContainer">
+                @if (Model.Questions != null && Model.Questions.Any())
+                {
+                    for (int i = 0; i < Model.Questions.Count; i++)
+                    {
+                        <div class="question-item card mb-3 border-secondary">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h6 class="fw-bold mb-0">Question @(i + 1)</h6>
+                                    <button type="button" class="btn btn-sm btn-outline-danger remove-question"><i class="bi bi-trash3"></i></button>
+                                </div>
+                                <input type="hidden" asp-for="Questions[i].QuestionBankId" value="@questionBankId" />
+                                
+                                <div class="row g-3">
+                                    <div class="col-md-3">
+                                        <label class="form-label fw-semibold">Question Type</label>
+                                        <select asp-for="Questions[i].QuestionType" class="form-select question-type">
+                                            <option value="Text">Text Question</option>
+                                            <option value="MCQ">Multiple Choice (MCQ)</option>
+                                        </select>
+                                        <span asp-validation-for="Questions[i].QuestionType" class="text-danger"></span>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label fw-semibold">Unit</label>
+                                        <input asp-for="Questions[i].Unit" class="form-control" />
+                                        <span asp-validation-for="Questions[i].Unit" class="text-danger"></span>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label fw-semibold">Topic</label>
+                                        <input asp-for="Questions[i].Topic" class="form-control" />
+                                        <span asp-validation-for="Questions[i].Topic" class="text-danger"></span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">BT Level</label>
+                                        <select asp-for="Questions[i].BTLevel" class="form-select">
+                                            <option value="">Select BT Level</option>
+                                            <option value="BT1">BT1 - Remember</option>
+                                            <option value="BT2">BT2 - Understand</option>
+                                            <option value="BT3">BT3 - Apply</option>
+                                            <option value="BT4">BT4 - Analyze</option>
+                                            <option value="BT5">BT5 - Evaluate</option>
+                                            <option value="BT6">BT6 - Create</option>
+                                        </select>
+                                        <span asp-validation-for="Questions[i].BTLevel" class="text-danger"></span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">Difficulty</label>
+                                        <select asp-for="Questions[i].Difficulty" class="form-select">
+                                            <option value="">Select Difficulty</option>
+                                            <option value="Easy">Easy</option>
+                                            <option value="Medium">Medium</option>
+                                            <option value="Hard">Hard</option>
+                                        </select>
+                                        <span asp-validation-for="Questions[i].Difficulty" class="text-danger"></span>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold">Question Text</label>
+                                        <textarea asp-for="Questions[i].QuestionText" class="form-control" rows="3"></textarea>
+                                        <span asp-validation-for="Questions[i].QuestionText" class="text-danger"></span>
+                                    </div>
+                                    
+                                    <!-- MCQ Options -->
+                                    <div class="mcq-options col-12" style="display: none;">
+                                        <h6 class="fw-bold mb-3">MCQ Options</h6>
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-semibold">Option 1</label>
+                                                <input asp-for="Questions[i].Option1" class="form-control" />
+                                                <span asp-validation-for="Questions[i].Option1" class="text-danger"></span>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-semibold">Option 2</label>
+                                                <input asp-for="Questions[i].Option2" class="form-control" />
+                                                <span asp-validation-for="Questions[i].Option2" class="text-danger"></span>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-semibold">Option 3</label>
+                                                <input asp-for="Questions[i].Option3" class="form-control" />
+                                                <span asp-validation-for="Questions[i].Option3" class="text-danger"></span>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-semibold">Option 4</label>
+                                                <input asp-for="Questions[i].Option4" class="form-control" />
+                                                <span asp-validation-for="Questions[i].Option4" class="text-danger"></span>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-semibold">Correct Option</label>
+                                                <select asp-for="Questions[i].CorrectOption" class="form-select">
+                                                    <option value="">Select Correct Option</option>
+                                                    <option value="1">Option 1</option>
+                                                    <option value="2">Option 2</option>
+                                                    <option value="3">Option 3</option>
+                                                    <option value="4">Option 4</option>
+                                                </select>
+                                                <span asp-validation-for="Questions[i].CorrectOption" class="text-danger"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+
+            <div class="mt-3">
+                <button type="button" id="addQuestion" class="btn btn-outline-success btn-sm"><i class="bi bi-plus-lg me-1"></i>Add Question</button>
+            </div>
+
+            <div class="mt-3">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save All Questions</button>
+                <a asp-action="Index" asp-route-questionBankId="@questionBankId" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            let questionCount = @Model.Questions?.Count ?? 0;
+            const questionBankId = @questionBankId;
+
+            // Handle question type change
+            $(document).on('change', '.question-type', function() {
+                const mcqOptions = $(this).closest('.row').find('.mcq-options');
+                if ($(this).val() === 'MCQ') {
+                    mcqOptions.show();
+                } else {
+                    mcqOptions.hide();
+                }
+            });
+
+            // Add new question
+            $('#addQuestion').click(function() {
+                const questionHtml = `
+                    <div class="question-item card mb-3 border-secondary">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="fw-bold mb-0">Question ${questionCount + 1}</h6>
+                                <button type="button" class="btn btn-sm btn-outline-danger remove-question"><i class="bi bi-trash3"></i></button>
+                            </div>
+                            <input type="hidden" name="Questions[${questionCount}].QuestionBankId" value="${questionBankId}" />
+                            
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold">Question Type</label>
+                                    <select name="Questions[${questionCount}].QuestionType" class="form-select question-type">
+                                        <option value="Text">Text Question</option>
+                                        <option value="MCQ">Multiple Choice (MCQ)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold">Unit</label>
+                                    <input name="Questions[${questionCount}].Unit" class="form-control" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold">Topic</label>
+                                    <input name="Questions[${questionCount}].Topic" class="form-control" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">BT Level</label>
+                                    <select name="Questions[${questionCount}].BTLevel" class="form-select">
+                                        <option value="">Select BT Level</option>
+                                        <option value="BT1">BT1 - Remember</option>
+                                        <option value="BT2">BT2 - Understand</option>
+                                        <option value="BT3">BT3 - Apply</option>
+                                        <option value="BT4">BT4 - Analyze</option>
+                                        <option value="BT5">BT5 - Evaluate</option>
+                                        <option value="BT6">BT6 - Create</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Difficulty</label>
+                                    <select name="Questions[${questionCount}].Difficulty" class="form-select">
+                                        <option value="">Select Difficulty</option>
+                                        <option value="Easy">Easy</option>
+                                        <option value="Medium">Medium</option>
+                                        <option value="Hard">Hard</option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">Question Text</label>
+                                    <textarea name="Questions[${questionCount}].QuestionText" class="form-control" rows="3"></textarea>
+                                </div>
+                                
+                                <div class="mcq-options col-12" style="display: none;">
+                                    <h6 class="fw-bold mb-3">MCQ Options</h6>
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold">Option 1</label>
+                                            <input name="Questions[${questionCount}].Option1" class="form-control" />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold">Option 2</label>
+                                            <input name="Questions[${questionCount}].Option2" class="form-control" />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold">Option 3</label>
+                                            <input name="Questions[${questionCount}].Option3" class="form-control" />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold">Option 4</label>
+                                            <input name="Questions[${questionCount}].Option4" class="form-control" />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold">Correct Option</label>
+                                            <select name="Questions[${questionCount}].CorrectOption" class="form-select">
+                                                <option value="">Select Correct Option</option>
+                                                <option value="1">Option 1</option>
+                                                <option value="2">Option 2</option>
+                                                <option value="3">Option 3</option>
+                                                <option value="4">Option 4</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                $('#questionsContainer').append(questionHtml);
+                questionCount++;
+            });
+
+            // Remove question
+            $(document).on('click', '.remove-question', function() {
+                $(this).closest('.question-item').remove();
+            });
+        });
+    </script>
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

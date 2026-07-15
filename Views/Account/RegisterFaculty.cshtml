@@ -1,0 +1,199 @@
+@model StudentInformationSys.Models.ViewModels.FacultySelfRegisterViewModel
+@{
+    ViewData["Title"] = "Teacher Registration";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Teacher Registration — SIS</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { min-height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f7f7f8; }
+        .reg-page { min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 36px 16px 48px; }
+        .reg-card { width: 100%; max-width: 560px; background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,.06); }
+        .reg-head { background: #18181b; padding: 28px 32px 22px; text-align: center; color: #fff; }
+        .reg-head i { font-size: 26px; }
+        .reg-head h2 { font-size: 18px; font-weight: 700; margin: 8px 0 4px; }
+        .reg-head p { font-size: 13px; color: #a1a1aa; margin: 0; }
+        .reg-body { padding: 28px 32px 32px; }
+        .section-sep { font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #a1a1aa; margin: 20px 0 12px; padding-bottom: 6px; border-bottom: 1px solid #f4f4f5; }
+        .form-label { font-size: 12.5px; font-weight: 600; color: #333; margin-bottom: 5px; }
+        .form-control, .form-select { border: 1.5px solid #e5e5e5; border-radius: 8px; font-size: 13.5px; background: #fafafa; color: #111; padding: 9px 12px; transition: border-color .15s, box-shadow .15s; }
+        .form-control:focus, .form-select:focus { border-color: #18181b; background: #fff; box-shadow: 0 0 0 3px rgba(0,0,0,.07); outline: none; }
+        .field-note { font-size: 11.5px; color: #a1a1aa; margin-top: 3px; }
+        .text-danger { font-size: 11.5px; }
+        .btn-submit { width: 100%; padding: 11px; background: #18181b; border: none; border-radius: 8px; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px; transition: background .15s; }
+        .btn-submit:hover { background: #3f3f46; }
+        .btn-back { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 13px; color: #71717a; text-decoration: none; margin-top: 14px; }
+        .btn-back:hover { color: #18181b; }
+        .req-note { font-size: 12px; color: #71717a; background: #f4f4f5; border-radius: 8px; padding: 10px 14px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+<div class="reg-page">
+    <div class="reg-card">
+
+        <div class="reg-head">
+            <i class="bi bi-person-badge-fill"></i>
+            <h2>Teacher Registration</h2>
+            <p>Create your account — a verification OTP will be sent to your email.</p>
+        </div>
+
+        <div class="reg-body">
+            <div class="req-note">
+                <i class="bi bi-info-circle me-1"></i>
+                After registration, you'll receive a 6-digit OTP on your email to verify your account.
+            </div>
+
+            <form asp-action="RegisterFaculty" method="post" novalidate>
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-3" style="font-size:13px;border-radius:8px;"></div>
+
+                <div class="section-sep">Personal Details</div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label asp-for="FirstName" class="form-label"></label>
+                        <input asp-for="FirstName" class="form-control" placeholder="First name" />
+                        <span asp-validation-for="FirstName" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="MiddleName" class="form-label"></label>
+                        <input asp-for="MiddleName" class="form-control" placeholder="Optional" />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="LastName" class="form-label"></label>
+                        <input asp-for="LastName" class="form-control" placeholder="Last name" />
+                        <span asp-validation-for="LastName" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Phone" class="form-label"></label>
+                        <input asp-for="Phone" class="form-control" placeholder="Phone number" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="GenderId" class="form-label">Gender</label>
+                        <select asp-for="GenderId" asp-items="ViewBag.Genders" class="form-select">
+                            <option value="">— Select —</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="section-sep">Professional Details</div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Qualification" class="form-label"></label>
+                        <input asp-for="Qualification" class="form-control" placeholder="e.g. M.Tech, Ph.D" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Specialization" class="form-label"></label>
+                        <input asp-for="Specialization" class="form-control" placeholder="e.g. Machine Learning" />
+                    </div>
+                </div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label asp-for="CollegeId" class="form-label">College</label>
+                        <select asp-for="CollegeId" asp-items="ViewBag.Colleges" class="form-select" id="collegeSelect">
+                            <option value="">— Select College —</option>
+                        </select>
+                        <span asp-validation-for="CollegeId" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="DepartmentId" class="form-label">Faculty</label>
+                        <select asp-for="DepartmentId" asp-items="ViewBag.Departments" class="form-select" id="departmentSelect">
+                            <option value="">— Select Faculty —</option>
+                        </select>
+                        <span asp-validation-for="DepartmentId" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="CourseId" class="form-label">Course</label>
+                        <select asp-for="CourseId" asp-items="ViewBag.Courses" class="form-select" id="courseSelect">
+                            <option value="">— Select Course —</option>
+                        </select>
+                        <span asp-validation-for="CourseId" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="section-sep">Account Credentials</div>
+                <div class="row g-3 mb-3">
+                    <div class="col-12">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" type="email" class="form-control" placeholder="your@email.com" />
+                        <div class="field-note">This will be your login email. An OTP will be sent here.</div>
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Password" class="form-label"></label>
+                        <input asp-for="Password" class="form-control" placeholder="Min. 6 characters" />
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ConfirmPassword" class="form-label"></label>
+                        <input asp-for="ConfirmPassword" class="form-control" placeholder="Repeat password" />
+                        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <i class="bi bi-person-check me-1"></i> Create Account & Send OTP
+                </button>
+            </form>
+
+            <a href="/Account/Login" class="btn-back">
+                <i class="bi bi-arrow-left"></i> Back to Sign In
+            </a>
+        </div>
+    </div>
+</div>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+<script>
+    $(document).ready(function () {
+        $('#collegeSelect').change(function () {
+            var collegeId = $(this).val();
+            var $deptSelect = $('#departmentSelect');
+            var $courseSelect = $('#courseSelect');
+
+            $deptSelect.empty().append('<option value="">— Select Faculty —</option>');
+            $courseSelect.empty().append('<option value="">— Select Course —</option>');
+
+            if (collegeId) {
+                $.getJSON('/Account/GetDepartmentsByCollege', { collegeId: collegeId }, function (data) {
+                    $.each(data, function (index, item) {
+                        $deptSelect.append($('<option>', {
+                            value: item.id,
+                            text: item.name
+                        }));
+                    });
+                });
+            }
+        });
+
+        $('#departmentSelect').change(function () {
+            var departmentId = $(this).val();
+            var $courseSelect = $('#courseSelect');
+
+            $courseSelect.empty().append('<option value="">— Select Course —</option>');
+
+            if (departmentId) {
+                $.getJSON('/Account/GetCoursesByDepartment', { departmentId: departmentId }, function (data) {
+                    $.each(data, function (index, item) {
+                        $courseSelect.append($('<option>', {
+                            value: item.id,
+                            text: item.name
+                        }));
+                    });
+                });
+            }
+        });
+    });
+</script>
+</body>
+</html>

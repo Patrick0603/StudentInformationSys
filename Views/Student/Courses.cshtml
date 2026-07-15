@@ -1,0 +1,68 @@
+@model IList<StudentInformationSys.Models.Course>
+@{
+    ViewData["Title"] = "Courses";
+    var grouped = ViewBag.Grouped as Dictionary<string, List<StudentInformationSys.Models.Course>>;
+    var studentDept = ViewBag.StudentDept as string;
+}
+
+<div class="page-header">
+    <h2>Courses</h2>
+    <p>
+        @if (!string.IsNullOrEmpty(studentDept))
+        {
+            <span>Showing courses for <strong>@studentDept</strong></span>
+        }
+        else
+        {
+            <span>All available courses</span>
+        }
+    </p>
+</div>
+
+@if (grouped == null || !grouped.Any())
+{
+    <div class="card">
+        <div class="card-body text-center py-5 text-muted">
+            <i class="bi bi-book" style="font-size:2rem;"></i>
+            <p class="mt-2 mb-0">No courses found.</p>
+        </div>
+    </div>
+}
+else
+{
+    @foreach (var group in grouped)
+    {
+        <div class="mb-4">
+            <div class="section-title mb-2">@group.Key</div>
+            <div class="card">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Course</th>
+                                    <th>Code</th>
+                                    <th>College</th>
+                                    <th>Duration</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var (c, i) in group.Value.Select((x, i) => (x, i + 1)))
+                                {
+                                    <tr>
+                                        <td class="text-muted small">@i</td>
+                                        <td class="fw-semibold">@c.Name</td>
+                                        <td><span class="badge bg-secondary">@(c.Code ?? "—")</span></td>
+                                        <td>@(c.Department?.College?.Name ?? "—")</td>
+                                        <td>@c.DurationYears yr(s)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}

@@ -1,0 +1,40 @@
+@model StudentInformationSys.Models.ViewModels.QuestionBulkEntryViewModel
+@{
+    ViewData["Title"] = "Import Questions";
+    int questionBankId = ViewBag.QuestionBank?.QuestionBankId ?? 0;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0"><i class="bi bi-file-earmark-arrow-up-fill me-2 text-info"></i>Import Questions from Document</h4>
+    <a asp-action="Index" asp-route-questionBankId="@questionBankId" class="btn btn-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="alert alert-info border-0 shadow-sm mb-3">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            Upload a PDF or DOCX document containing questions. The system will attempt to automatically parse and extract questions from the document.
+        </div>
+
+        <form asp-action="Import" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="questionBankId" value="@questionBankId" />
+            
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Upload Document</label>
+                    <input type="file" name="document" class="form-control" accept=".pdf,.docx" />
+                    <span class="text-muted small">Supported formats: PDF, DOCX (Max size: 5 MB)</span>
+                </div>
+                
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-upload me-1"></i>Upload and Parse</button>
+                    <a asp-action="Index" asp-route-questionBankId="@questionBankId" class="btn btn-secondary">Cancel</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

@@ -1,0 +1,147 @@
+@model StudentInformationSys.Models.Student
+@{
+    ViewData["Title"] = "Edit Profile";
+}
+
+<div class="page-header">
+    <h2>Edit Profile</h2>
+    <p>Update your personal and academic details</p>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <form asp-action="EditProfile" method="post" id="editProfileForm">
+            @Html.AntiForgeryToken()
+            <input asp-for="Id" type="hidden" />
+            <input asp-for="UserId" type="hidden" />
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-4"></div>
+
+            <!-- Personal Info -->
+            <div class="card mb-4">
+                <div class="card-header">Personal Information</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="FirstName" class="form-label fw-semibold"></label>
+                            <input asp-for="FirstName" class="form-control" />
+                            <span asp-validation-for="FirstName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="LastName" class="form-label fw-semibold"></label>
+                            <input asp-for="LastName" class="form-control" />
+                            <span asp-validation-for="LastName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Phone" class="form-label fw-semibold"></label>
+                            <input asp-for="Phone" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="DateOfBirth" class="form-label fw-semibold"></label>
+                            <input asp-for="DateOfBirth" type="date" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="GenderId" class="form-label fw-semibold">Gender</label>
+                            <select asp-for="GenderId" asp-items="ViewBag.Genders" class="form-select">
+                                <option value="">— Select —</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="CategoryId" class="form-label fw-semibold">Category</label>
+                            <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select">
+                                <option value="">— Select —</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Address" class="form-label fw-semibold"></label>
+                            <textarea asp-for="Address" class="form-control" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Academic Info -->
+            <div class="card mb-4">
+                <div class="card-header">Academic Information</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="CourseId" class="form-label fw-semibold">Course</label>
+                            <select asp-for="CourseId" asp-items="ViewBag.Courses" class="form-select" id="courseSelect">
+                                <option value="">— Select Course —</option>
+                            </select>
+                            <span asp-validation-for="CourseId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="BranchId" class="form-label fw-semibold">Branch</label>
+                            <select asp-for="BranchId" asp-items="ViewBag.Branches" class="form-select" id="branchSelect">
+                                <option value="">— Select Branch —</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="SemesterId" class="form-label fw-semibold">Semester</label>
+                            <select asp-for="SemesterId" asp-items="ViewBag.Semesters" class="form-select">
+                                <option value="">— Select —</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="AcademicYearId" class="form-label fw-semibold">Academic Year</label>
+                            <select asp-for="AcademicYearId" asp-items="ViewBag.AcademicYears" class="form-select">
+                                <option value="">— Select —</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Guardian -->
+            <div class="card mb-4">
+                <div class="card-header">Guardian Details</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="GuardianName" class="form-label fw-semibold"></label>
+                            <input asp-for="GuardianName" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="GuardianPhone" class="form-label fw-semibold"></label>
+                            <input asp-for="GuardianPhone" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="action-btn" style="background:#18181b;color:#fff;border-color:#18181b;">
+                    <i class="bi bi-save"></i> Save Changes
+                </button>
+                <a asp-action="Profile" class="action-btn">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+        // When course changes, reload branches for that course via AJAX
+        document.getElementById('courseSelect').addEventListener('change', function () {
+            var courseId = this.value;
+            var branchSelect = document.getElementById('branchSelect');
+            var currentBranch = branchSelect.value;
+
+            fetch('/Student/GetBranchesByCourse?courseId=' + courseId)
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    branchSelect.innerHTML = '<option value="">— Select Branch —</option>';
+                    data.forEach(function (b) {
+                        var opt = document.createElement('option');
+                        opt.value = b.id;
+                        opt.textContent = b.name;
+                        if (b.id == currentBranch) opt.selected = true;
+                        branchSelect.appendChild(opt);
+                    });
+                });
+        });
+    </script>
+}

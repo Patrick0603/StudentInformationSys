@@ -1,0 +1,301 @@
+﻿@model StudentInformationSys.Models.ViewModels.VerifyOtpViewModel
+@{
+    ViewData["Title"] = "Verify Email";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Verify Email — SIS</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body {
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: url('/images/login-bg.jpg') center center no-repeat;
+            background-size: cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .otp-card {
+            width: 100%;
+            max-width: 420px;
+            background: #fff;
+            border: 1px solid #e4e4e7;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0,0,0,.08);
+        }
+
+        .otp-head {
+            background: #18181b;
+            padding: 28px 32px 24px;
+            text-align: center;
+            color: #fff;
+        }
+
+        .otp-head i { font-size: 30px; }
+
+        .otp-head h2 {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 10px 0 4px;
+        }
+
+        .otp-head p {
+            font-size: 13px;
+            color: #a1a1aa;
+            margin: 0;
+        }
+
+        .otp-body { padding: 28px 32px 32px; }
+
+        .email-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f4f4f5;
+            border: 1px solid #e4e4e7;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-bottom: 22px;
+            font-size: 13.5px;
+            color: #3f3f46;
+        }
+
+        .email-badge i { color: #71717a; font-size: 15px; }
+
+        .otp-label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+        }
+
+        /* OTP digit-style input */
+        .otp-input-wrap { position: relative; margin-bottom: 6px; }
+
+        .otp-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e5e5e5;
+            border-radius: 10px;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 12px;
+            text-align: center;
+            color: #18181b;
+            background: #fafafa;
+            outline: none;
+            transition: border-color .15s, box-shadow .15s, background .15s;
+        }
+
+        .otp-input:focus {
+            border-color: #18181b;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(0,0,0,.08);
+        }
+
+        .otp-hint {
+            font-size: 11.5px;
+            color: #a1a1aa;
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .field-error { font-size: 11.5px; color: #c00; margin-bottom: 14px; display: block; }
+
+        .btn-verify {
+            width: 100%;
+            padding: 12px;
+            background: #18181b;
+            border: none;
+            border-radius: 9px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .15s;
+        }
+
+        .btn-verify:hover { background: #3f3f46; }
+
+        .resend-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 18px;
+            font-size: 13px;
+            color: #71717a;
+        }
+
+        .resend-row form { display: inline; }
+
+        .btn-resend {
+            background: none;
+            border: none;
+            padding: 0;
+            color: #18181b;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+
+        .btn-resend:hover { color: #3f3f46; }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 14px;
+            font-size: 12.5px;
+            color: #71717a;
+            text-decoration: none;
+        }
+
+        .back-link:hover { color: #18181b; }
+
+        .alert-success {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 12.5px;
+            color: #166534;
+            margin-bottom: 16px;
+        }
+
+        .alert-danger-inline {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 12.5px;
+            color: #b91c1c;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="otp-card">
+
+    <div class="otp-head">
+        <i class="bi bi-envelope-check"></i>
+        <h2>Verify Your Email</h2>
+        <p>We sent a 6-digit OTP to your email</p>
+    </div>
+
+    <div class="otp-body">
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert-success">
+                <i class="bi bi-check-circle me-1"></i>@TempData["Success"]
+            </div>
+        }
+
+        @if (TempData["OtpResent"] != null)
+        {
+            <div class="alert-success">
+                <i class="bi bi-arrow-repeat me-1"></i>@TempData["OtpResent"]
+            </div>
+        }
+
+        @if (TempData["EmailError"] != null)
+        {
+            <div class="alert-danger-inline">
+                <i class="bi bi-exclamation-triangle me-1"></i>@TempData["EmailError"]
+            </div>
+        }
+
+        @if (TempData["DevOtp"] != null)
+        {
+            <div class="alert-success" style="background: #fef9c3; border-color: #fde047; color: #854d0e;">
+                <i class="bi bi-code me-1"></i>Development OTP: <strong>@TempData["DevOtp"]</strong>
+            </div>
+        }
+
+        <div class="email-badge">
+            <i class="bi bi-envelope"></i>
+            <span>Sent to: <strong>@Model.Email</strong></span>
+        </div>
+
+        <form asp-action="VerifyOtp" method="post">
+            @Html.AntiForgeryToken()
+            <input asp-for="UserId" type="hidden" />
+            <input asp-for="Email" type="hidden" />
+            <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+
+            @{
+                var hasErrors = ViewContext.ViewData.ModelState.Values.Any(v => v.Errors.Count > 0);
+            }
+            @if (hasErrors)
+            {
+                <div class="alert-danger-inline">
+                    @foreach (var err in ViewContext.ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <div><i class="bi bi-exclamation-circle me-1"></i>@err.ErrorMessage</div>
+                    }
+                </div>
+            }
+
+            <label asp-for="OTP" class="otp-label">Enter OTP</label>
+            <div class="otp-input-wrap">
+                <input asp-for="OTP"
+                       class="otp-input"
+                       placeholder="- - - - - -"
+                       maxlength="6"
+                       autocomplete="one-time-code"
+                       inputmode="numeric"
+                       autofocus />
+            </div>
+            <p class="otp-hint">Valid for 5 minutes</p>
+
+            <button type="submit" class="btn-verify">
+                <i class="bi bi-shield-check me-1"></i>Verify & Continue
+            </button>
+        </form>
+
+        <div class="resend-row">
+            <span>Didn't receive it?</span>
+            <form asp-action="ResendOtp" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="userId" value="@Model.UserId" />
+                <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+                <button type="submit" class="btn-resend">Resend OTP</button>
+            </form>
+        </div>
+
+        <a asp-action="Login" class="back-link">
+            <i class="bi bi-arrow-left me-1"></i>Back to Sign In
+        </a>
+    </div>
+
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Auto-submit when 6 digits entered
+    document.querySelector('.otp-input').addEventListener('input', function () {
+        if (this.value.replace(/\D/g, '').length === 6) {
+            this.value = this.value.replace(/\D/g, '');
+            this.closest('form').submit();
+        }
+        // Allow only digits
+        this.value = this.value.replace(/\D/g, '');
+    });
+</script>
+</body>
+</html>

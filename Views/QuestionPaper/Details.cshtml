@@ -1,0 +1,103 @@
+@model StudentInformationSys.Models.GeneratedPaper
+@{
+    ViewData["Title"] = Model.PaperName;
+}
+
+<div class="page-header d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2>Question Paper Details</h2>
+        <p class="text-muted mb-0">Generated on @Model.GeneratedDate.ToString("g") by @(Model.GeneratedBy?.FullName ?? "System")</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+        <a href="@Model.PDFPath" target="_blank" class="btn btn-outline-primary">
+            <i class="bi bi-file-earmark-pdf me-1"></i>Open PDF
+        </a>
+        <a href="@Model.PDFPath" class="btn btn-primary" download>
+            <i class="bi bi-download me-1"></i>Download PDF
+        </a>
+    </div>
+</div>
+
+<div class="kpi-card p-4">
+    <!-- Academic Paper Preview -->
+    <div class="academic-paper-preview border p-4 bg-white shadow-sm" style="max-width: 800px; margin: 0 auto; font-family: 'Times New Roman', Times, serif; color: #000; line-height: 1.5;">
+        
+        <!-- Header -->
+        <div class="text-center mb-3">
+            <h4 class="mb-1" style="font-weight: bold; font-size: 1.3rem;">@(Model.Subject?.Department?.College?.Name ?? "UNIVERSITY / COLLEGE NAME")</h4>
+            <h5 class="mb-1" style="font-weight: bold; font-size: 1.1rem; text-transform: uppercase;">@Model.PaperName</h5>
+            <div style="border-bottom: 2px solid #000; margin: 10px 0;"></div>
+        </div>
+
+        <!-- Metadata -->
+        <div class="row mb-3" style="font-size: 0.95rem; line-height: 1.6;">
+            <div class="col-6">
+                <div><strong>Subject:</strong> @Model.Subject?.Name (@Model.Subject?.Code)</div>
+                <div><strong>Course:</strong> @Model.Subject?.Course?.Name</div>
+                <div><strong>Semester:</strong> @Model.Semester?.Name</div>
+                <div><strong>Class/Year:</strong> @(Model.ClassYear ?? "___________")</div>
+            </div>
+            <div class="col-6 text-end">
+                <div><strong>Marks:</strong> @Model.TotalMarks Marks</div>
+                <div><strong>Duration:</strong> @Model.DurationMinutes Minutes</div>
+                <div><strong>Date:</strong> @(Model.ExamDateString ?? "___________")</div>
+            </div>
+        </div>
+        <div style="border-bottom: 2px solid #000; margin: 10px 0;"></div>
+
+        <!-- Sections & Questions -->
+        <div class="mt-4">
+            @{
+                var groupedQuestions = Model.Questions
+                    .GroupBy(q => q.Section)
+                    .OrderBy(g => g.Key)
+                    .ToList();
+            }
+
+            @foreach (var group in groupedQuestions)
+            {
+                <div class="mb-4">
+                    <h5 class="mb-3" style="font-weight: bold; font-size: 1.05rem; text-transform: uppercase; border-bottom: 1px dashed #000; padding-bottom: 4px;">
+                        @group.Key
+                    </h5>
+
+                    <ol style="list-style-type: decimal; padding-left: 20px;">
+                        @foreach (var pq in group.OrderBy(x => x.DisplayOrder))
+                        {
+                            var q = pq.Question;
+                            if (q == null) continue;
+
+                            <li class="mb-3" style="font-size: 0.95rem; page-break-inside: avoid;">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div style="flex-grow: 1; padding-right: 20px;">
+                                        @q.QuestionText
+                                    </div>
+                                    <div style="flex-shrink: 0; font-weight: bold;">
+                                        (@pq.MarksPerQuestion)
+                                    </div>
+                                </div>
+
+                                @if (string.Equals(q.QuestionType, "MCQ", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <div class="row mt-2" style="font-size: 0.9rem; padding-left: 15px;">
+                                        <div class="col-6 mb-1">A) @q.Option1</div>
+                                        <div class="col-6 mb-1">B) @q.Option2</div>
+                                        <div class="col-6 mb-1">C) @q.Option3</div>
+                                        <div class="col-6 mb-1">D) @q.Option4</div>
+                                    </div>
+                                }
+                            </li>
+                        }
+                    </ol>
+                </div>
+            }
+        </div>
+
+        <!-- Footer -->
+        <div style="border-top: 1px solid #ccc; margin-top: 40px; padding-top: 10px; font-size: 0.8rem; color: #555;" class="d-flex justify-content-between">
+            <div>Generated Automatically</div>
+            <div>Page 1 of 1</div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,87 @@
+@model StudentInformationSys.Models.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Student Dashboard";
+}
+<div class="px-2">
+    <div class="mb-4">
+        <h2 class="fw-bold mb-0"><i class="bi bi-mortarboard-fill text-success me-2"></i>Student Dashboard</h2>
+        <small class="text-muted">Welcome, @User.Identity!.Name</small>
+    </div>
+
+    @if (Model.StudentProfile == null)
+    {
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            Your student profile is incomplete.
+            <a asp-action="EditProfile" class="alert-link ms-1">Complete your profile</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3 mb-4">
+            <div class="col-md-5">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-success text-white fw-semibold">
+                        <i class="bi bi-person-circle me-2"></i>My Information
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-borderless table-sm mb-0">
+                            <tr><th class="text-muted" style="width:45%">Name</th><td class="fw-semibold">@Model.StudentProfile.FullName</td></tr>
+                            <tr><th class="text-muted">Roll Number</th><td>@(Model.StudentProfile.RollNumber ?? "—")</td></tr>
+                            <tr><th class="text-muted">Enrollment No.</th><td>@(Model.StudentProfile.EnrollmentNumber ?? "—")</td></tr>
+                            <tr><th class="text-muted">Course</th><td>@(Model.StudentProfile.Course?.Name ?? "—")</td></tr>
+                            <tr><th class="text-muted">Faculty</th><td>@(Model.StudentProfile.Course?.Department?.Name ?? "—")</td></tr>
+                            <tr><th class="text-muted">College</th><td>@(Model.StudentProfile.Course?.Department?.College?.Name ?? "—")</td></tr>
+                            <tr><th class="text-muted">Semester</th><td>@(Model.StudentProfile.Semester?.Name ?? "—")</td></tr>
+                            <tr><th class="text-muted">Academic Year</th><td>@(Model.StudentProfile.AcademicYear?.Name ?? "—")</td></tr>
+                            <tr><th class="text-muted">Category</th><td>@(Model.StudentProfile.Category?.Name ?? "—")</td></tr>
+                        </table>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a asp-action="EditProfile" class="btn btn-sm btn-outline-success">
+                            <i class="bi bi-pencil-square me-1"></i>Edit Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-7">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-primary text-white fw-semibold">
+                        <i class="bi bi-journal-text me-2"></i>My Subjects (@Model.EnrolledSubjects.Count)
+                    </div>
+                    @if (!Model.EnrolledSubjects.Any())
+                    {
+                        <div class="card-body text-center text-muted py-4">
+                            <i class="bi bi-journal-x" style="font-size:2rem;"></i>
+                            <p class="mt-2 mb-0">No subjects found for your course &amp; semester.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr><th>Subject</th><th>Code</th><th>Credits</th><th>Faculty</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var sub in Model.EnrolledSubjects)
+                                        {
+                                            <tr>
+                                                <td class="fw-semibold">@sub.Name</td>
+                                                <td><span class="badge bg-secondary">@(sub.Code ?? "—")</span></td>
+                                                <td>@sub.Credits</td>
+                                                <td>@(sub.FacultyMember?.FullName ?? "—")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

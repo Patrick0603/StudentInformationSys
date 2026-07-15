@@ -1,0 +1,415 @@
+@model StudentInformationSys.Models.ViewModels.AIQuestionGenerationViewModel
+@{
+    ViewData["Title"] = "AI Question Generation";
+}
+
+<div class="px-2 py-3">
+    <div class="mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold mb-1 text-dark">
+                AI Question Generation
+            </h2>
+            <p class="text-muted mb-0">Generate questions automatically using Google Gemini AI, either by specifying a topic or uploading a document.</p>
+        </div>
+        @if (Model.QuestionBankId > 0)
+        {
+            <a asp-controller="Question" asp-action="Index" asp-route-questionBankId="@Model.QuestionBankId" class="btn btn-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to Questions</a>
+        }
+        else
+        {
+            <a asp-controller="QuestionBankHeader" asp-action="Index" class="btn btn-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to Question Banks</a>
+        }
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show border mb-3" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (ViewBag.HasAssignedSubjects == false)
+    {
+        <div class="alert alert-warning border mb-3">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            No subjects have been assigned to you. AI Question Generation is not available.
+        </div>
+    }
+    else
+    {
+        <form asp-controller="AIQuestionGeneration" asp-action="Generate" method="post" enctype="multipart/form-data" id="aiGenForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="GenerationMode" id="GenerationModeInput" value="Topic" />
+            <input type="hidden" asp-for="ExtractedText" id="ExtractedTextInput" />
+
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="card mb-4">
+                        <div class="card-header p-4">
+                            <h5 class="fw-bold mb-0 text-dark">AI Question Setup</h5>
+                            <small class="text-muted">Select your generation method and parameters below</small>
+                        </div>
+                        <div class="card-body p-4">
+                            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                            <!-- Question Bank Selection -->
+                            <div class="mb-4">
+                                <label asp-for="QuestionBankId" class="form-label fw-bold text-dark"><i class="bi bi-folder2-open me-1"></i>Destination Question Bank</label>
+                                <select asp-for="QuestionBankId" class="form-select form-select-lg border" id="QuestionBankSelect">
+                                    <option value="">-- Choose Question Bank --</option>
+                                    @if (ViewBag.QuestionBanks != null)
+                                    {
+                                        foreach (var qb in ViewBag.QuestionBanks)
+                                        {
+                                            <option value="@qb.QuestionBankId">@qb.Name (@qb.Subject?.Name - Sem @qb.Semester?.SemesterNumber)</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="QuestionBankId" class="text-danger mt-1 d-block"></span>
+                            </div>
+
+                            <!-- Navigation Tabs -->
+                            <div class="btn-group w-100 mb-4" role="group">
+                                <button type="button" class="btn btn-outline-primary py-2.5 fw-bold active" id="topic-tab" onclick="switchMode('Topic')">
+                                    <i class="bi bi-chat-square-text me-2"></i>Generate by Topic
+                                </button>
+                                <button type="button" class="btn btn-outline-primary py-2.5 fw-bold" id="document-tab" onclick="switchMode('Document')">
+                                    <i class="bi bi-file-earmark-pdf me-2"></i>Generate from Document
+                                </button>
+                            </div>
+
+                            <!-- Tab Content: Topic -->
+                            <div id="topicSection" class="tab-section">
+                                <div class="mb-3">
+                                    <label asp-for="Topic" class="form-label fw-bold text-dark"><i class="bi bi-tag me-1"></i>Topic Name</label>
+                                    <input type="text" asp-for="Topic" id="TopicInput" class="form-control form-control-lg border" placeholder="e.g. Database Normalization, Interface Polymorphism" />
+                                    <span asp-validation-for="Topic" class="text-danger mt-1 d-block"></span>
+                                </div>
+                            </div>
+
+                            <!-- Tab Content: Document -->
+                            <div id="documentSection" class="tab-section d-none">
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold text-dark"><i class="bi bi-file-earmark-arrow-up me-1"></i>Upload Temporary Document (PDF or DOCX)</label>
+                                    <div id="drop-area" class="border border-dashed p-4 text-center position-relative transition-all" style="cursor: pointer; border-width: 2px !important;">
+                                        <input type="file" asp-for="Document" id="file-input" class="position-absolute top-0 start-0 w-100 h-100 opacity-0" style="cursor: pointer;" accept=".pdf,.docx" />
+                                        <div class="py-2">
+                                            <i class="bi bi-cloud-arrow-up-fill text-muted" style="font-size: 2.5rem;"></i>
+                                            <h6 class="fw-bold mt-2 mb-1 text-dark" id="file-label">Drag & drop your file here</h6>
+                                            <p class="text-muted small mb-0">or click to browse (PDF or DOCX only, max 5MB)</p>
+                                        </div>
+                                    </div>
+                                    <span asp-validation-for="Document" class="text-danger mt-1 d-block"></span>
+                                    
+                                    <div class="text-center mt-3">
+                                        <button type="button" class="btn btn-outline-primary btn-sm px-4 fw-bold" id="extractBtn" onclick="extractDocument()" disabled>
+                                            <i class="bi bi-file-earmark-medical me-1"></i>Extract Text & Topics
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- AJAX Extraction Loading State -->
+                                <div id="extractLoading" class="d-none text-center my-3 py-3">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                    <p class="text-muted small mt-2 mb-0">Reading document and analyzing topics... please wait.</p>
+                                </div>
+
+                                <!-- AJAX Topic Selection Pills -->
+                                <div id="topicSelectionBlock" class="d-none card border bg-light mb-4">
+                                    <div class="card-body p-3">
+                                        <h6 class="fw-bold text-dark mb-2"><i class="bi bi-lightbulb me-1"></i>Suggested Topics Extracted from Document:</h6>
+                                        <div class="d-flex flex-wrap gap-2 mb-3" id="topicPillsContainer">
+                                            <!-- Dynamic Pills -->
+                                        </div>
+                                        <div>
+                                            <label class="form-label fw-bold small text-muted">Selected/Custom Topic Name:</label>
+                                            <input type="text" id="DocumentTopicInput" class="form-control form-control-sm" placeholder="(Optional) Focus generation on a specific topic..." />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Common Question Parameter Inputs -->
+                            <hr class="my-4 text-muted" />
+                            <h6 class="fw-bold mb-3 text-secondary"><i class="bi bi-sliders me-1"></i>Question Parameters</h6>
+                            
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label asp-for="BTLevel" class="form-label fw-bold small">Bloom's Taxonomy Level</label>
+                                    <select asp-for="BTLevel" class="form-select border">
+                                        <option value="BT1">BT1 - Remember</option>
+                                        <option value="BT2">BT2 - Understand</option>
+                                        <option value="BT3">BT3 - Apply</option>
+                                        <option value="BT4">BT4 - Analyze</option>
+                                        <option value="BT5">BT5 - Evaluate</option>
+                                        <option value="BT6">BT6 - Create</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="Difficulty" class="form-label fw-bold small">Difficulty</label>
+                                    <select asp-for="Difficulty" class="form-select border">
+                                        <option value="Easy">Easy</option>
+                                        <option value="Medium">Medium</option>
+                                        <option value="Hard">Hard</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="NumQuestions" class="form-label fw-bold small">Questions Count (Max 6)</label>
+                                    <input type="number" asp-for="NumQuestions" class="form-control border" min="1" max="6" />
+                                    <span asp-validation-for="NumQuestions" class="text-danger mt-1 d-block small"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="QuestionType" class="form-label fw-bold small">Questions Type</label>
+                                    <select asp-for="QuestionType" class="form-select border">
+                                        <option value="All">All Types (MCQ & Text)</option>
+                                        <option value="MCQ">MCQs Only</option>
+                                        <option value="Text">Descriptive Only</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Submit button -->
+                            <div class="mt-4 pt-2">
+                                <button type="submit" class="btn btn-primary btn-lg px-5 w-100" id="generateBtn" style="font-weight: 700;">
+                                    Generate Questions
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-info-circle me-2"></i>AI Generation Guide</h6>
+                        </div>
+                        <div class="card-body p-3">
+                            <ol class="ps-3 mb-0 text-muted" style="line-height: 1.8; font-size: 0.9rem;">
+                                <li class="mb-2"><strong>Generate by Topic:</strong> Enter a specific subject area, and the AI will create distinct academic questions entirely on that topic. No file required!</li>
+                                <li class="mb-2"><strong>Generate from Document:</strong> Upload a temporary document (PDF/DOCX). We will extract text and suggest topics. You can generate questions from a specific topic or the entire text.</li>
+                                <li class="mb-2">Drafted questions can be reviewed, edited, individually regenerated, and approved before saving.</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header py-3">
+                            <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-shield-lock-fill me-2"></i>Token & Privacy Policy</h6>
+                        </div>
+                        <div class="card-body p-3">
+                            <ul class="list-unstyled mb-0 text-muted" style="line-height: 1.8; font-size: 0.85rem;">
+                                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Uploaded files are parsed completely in-memory and deleted immediately. No study materials are database-stored.</li>
+                                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Only extracted text is sent to Google Gemini API.</li>
+                                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Maximum generation count is capped at 6 questions per request to minimize token usage.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    }
+</div>
+
+<!-- Loading overlay -->
+<div id="loadingOverlay" class="d-none position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-75 d-flex flex-column justify-content-center align-items-center" style="z-index: 9999;">
+    <div class="spinner-border text-primary" role="status" style="width: 4rem; height: 4rem;">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+    <h3 class="text-white fw-bold mt-4">Drafting AI Questions...</h3>
+    <p class="text-white-50 text-center px-4">Gemini AI is parsing details and structuring questions. This may take up to a minute.</p>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var fileInput = document.getElementById('file-input');
+            var dropArea = document.getElementById('drop-area');
+            var fileLabel = document.getElementById('file-label');
+            var extractBtn = document.getElementById('extractBtn');
+            var generateBtn = document.getElementById('generateBtn');
+            var loadingOverlay = document.getElementById('loadingOverlay');
+            var modeInput = document.getElementById('GenerationModeInput');
+
+            // Pre-select mode based on URL query string
+            const urlParams = new URLSearchParams(window.location.search);
+            const initialMode = urlParams.get('mode');
+            if (initialMode === 'Document') {
+                switchMode('Document');
+            }
+
+            // Handle file select
+            if (fileInput) {
+                fileInput.addEventListener('change', function () {
+                    if (fileInput.files.length > 0) {
+                        fileLabel.textContent = fileInput.files[0].name;
+                        dropArea.classList.add('border-primary');
+                        extractBtn.disabled = false;
+                    } else {
+                        extractBtn.disabled = true;
+                    }
+                });
+            }
+
+            // Drag & Drop
+            if (dropArea) {
+                ['dragenter', 'dragover'].forEach(eventName => {
+                    dropArea.addEventListener(eventName, function() {
+                        dropArea.classList.add('bg-light', 'border-primary');
+                    }, false);
+                });
+
+                ['dragleave', 'drop'].forEach(eventName => {
+                    dropArea.addEventListener(eventName, function() {
+                        dropArea.classList.remove('border-primary');
+                    }, false);
+                });
+            }
+
+            // Form Submit Show Loading
+            var form = document.getElementById('aiGenForm');
+            if (form) {
+                form.addEventListener('submit', function (e) {
+                    var qbVal = document.getElementById('QuestionBankSelect').value;
+                    if (!qbVal) {
+                        alert("Please select a destination Question Bank first.");
+                        e.preventDefault();
+                        return;
+                    }
+
+                    if (modeInput.value === 'Topic') {
+                        var topicVal = document.getElementById('TopicInput').value;
+                        if (!topicVal) {
+                            alert("Please enter a Topic name.");
+                            e.preventDefault();
+                            return;
+                        }
+                    } else {
+                        var extText = document.getElementById('ExtractedTextInput').value;
+                        if (!extText) {
+                            alert("Please upload a document and click 'Extract Text & Topics' first.");
+                            e.preventDefault();
+                            return;
+                        }
+                        
+                        // Map the document topic input to the main Topic input before submitting
+                        var docTopic = document.getElementById('DocumentTopicInput').value;
+                        document.getElementById('TopicInput').value = docTopic;
+                    }
+
+                    loadingOverlay.classList.remove('d-none');
+                });
+            }
+        });
+
+        function switchMode(mode) {
+            var modeInput = document.getElementById('GenerationModeInput');
+            var topicTab = document.getElementById('topic-tab');
+            var docTab = document.getElementById('document-tab');
+            var topicSection = document.getElementById('topicSection');
+            var docSection = document.getElementById('documentSection');
+
+            modeInput.value = mode;
+
+            if (mode === 'Topic') {
+                topicTab.classList.add('active');
+                docTab.classList.remove('active');
+                topicSection.classList.remove('d-none');
+                docSection.classList.add('d-none');
+            } else {
+                topicTab.classList.remove('active');
+                docTab.classList.add('active');
+                topicSection.classList.add('d-none');
+                docSection.classList.remove('d-none');
+            }
+        }
+
+        async function extractDocument() {
+            var fileInput = document.getElementById('file-input');
+            if (fileInput.files.length === 0) return;
+
+            var formData = new FormData();
+            formData.append("document", fileInput.files[0]);
+
+            var extractBtn = document.getElementById('extractBtn');
+            var loading = document.getElementById('extractLoading');
+            var topicBlock = document.getElementById('topicSelectionBlock');
+            var pillsContainer = document.getElementById('topicPillsContainer');
+            var extractedTextInput = document.getElementById('ExtractedTextInput');
+
+            extractBtn.disabled = true;
+            loading.classList.remove('d-none');
+            topicBlock.classList.add('d-none');
+            pillsContainer.innerHTML = '';
+
+            try {
+                var response = await fetch('/AIQuestionGeneration/ExtractTextAndTopics', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                var result = await response.json();
+                loading.classList.add('d-none');
+                extractBtn.disabled = false;
+
+                if (result.success) {
+                    extractedTextInput.value = result.extractedText;
+                    
+                    // Add "Use entire document" pill
+                    var allPill = createPill("Use entire document", "");
+                    pillsContainer.appendChild(allPill);
+
+                    // Add extracted topic pills
+                    if (result.topics && result.topics.length > 0) {
+                        result.topics.forEach(function(topic) {
+                            var pill = createPill(topic, topic);
+                            pillsContainer.appendChild(pill);
+                        });
+                    }
+
+                    topicBlock.classList.remove('d-none');
+                } else {
+                    alert("Error: " + result.message);
+                }
+            } catch (err) {
+                loading.classList.add('d-none');
+                extractBtn.disabled = false;
+                alert("Failed to extract document. Please ensure it is a valid format.");
+                console.error(err);
+            }
+        }
+
+        function createPill(labelText, valueText) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn btn-sm btn-outline-secondary px-3 py-1.5 fw-bold topic-pill";
+            btn.textContent = labelText;
+            btn.onclick = function() {
+                // Remove active classes
+                var pills = document.querySelectorAll(".topic-pill");
+                pills.forEach(p => p.classList.remove("btn-primary", "text-white"));
+                pills.forEach(p => p.classList.add("btn-outline-secondary"));
+
+                btn.classList.remove("btn-outline-secondary");
+                btn.classList.add("btn-primary", "text-white");
+
+                document.getElementById('DocumentTopicInput').value = valueText;
+            };
+            return btn;
+        }
+    </script>
+    <style>
+        .transition-all {
+            transition: all 0.25s ease-in-out;
+        }
+        #drop-area:hover {
+            border-color: var(--primary-color) !important;
+            background-color: var(--offwhite-tint) !important;
+        }
+    </style>
+}

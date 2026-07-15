@@ -1,0 +1,94 @@
+@model StudentInformationSys.Models.QuestionBankHeader
+@{
+    ViewData["Title"] = "Edit Question Bank";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0"><i class="bi bi-pencil-square me-2 text-warning"></i>Edit Question Bank</h4>
+    <a asp-action="Index" class="btn btn-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <form asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="QuestionBankId" />
+            <div class="row g-3">
+                <div class="col-md-12">
+                    <label asp-for="Name" class="form-label fw-semibold">Question Bank Name</label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="SubjectId" class="form-label fw-semibold">Subject</label>
+                    <select asp-for="SubjectId" class="form-select" id="SubjectId">
+                        <option value="">Select Subject</option>
+                        @if (ViewBag.Subjects != null)
+                        {
+                            foreach (var subject in (IEnumerable<StudentInformationSys.Models.Subject>)ViewBag.Subjects)
+                            {
+                                if (subject.Id == Model.SubjectId)
+                                {
+                                    <option value="@subject.Id" data-semester-id="@subject.SemesterId" selected="selected">@subject.Name</option>
+                                }
+                                else
+                                {
+                                    <option value="@subject.Id" data-semester-id="@subject.SemesterId">@subject.Name</option>
+                                }
+                            }
+                        }
+                    </select>
+                    <span asp-validation-for="SubjectId" class="text-danger"></span>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Semester</label>
+                    <select id="SemesterSelect" class="form-select" asp-items="ViewBag.Semesters" disabled>
+                        <option value="">Select Semester</option>
+                    </select>
+                    <input type="hidden" asp-for="SemesterId" id="SemesterId" />
+                    <span asp-validation-for="SemesterId" class="text-danger"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="AcademicYearId" class="form-label fw-semibold">Academic Year</label>
+                    <select asp-for="AcademicYearId" class="form-select" asp-items="new SelectList(ViewBag.AcademicYears, nameof(AcademicYear.Id), nameof(AcademicYear.Name))">
+                        <option value="">Select Academic Year</option>
+                    </select>
+                    <span asp-validation-for="AcademicYearId" class="text-danger"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label fw-semibold">Description</label>
+                    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Update Question Bank</button>
+                    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var subjectSelect = document.getElementById('SubjectId');
+            var semesterSelect = document.getElementById('SemesterSelect');
+            var semesterHidden = document.getElementById('SemesterId');
+
+            function updateSemester() {
+                var selectedOption = subjectSelect.options[subjectSelect.selectedIndex];
+                if (selectedOption && selectedOption.value) {
+                    var semesterId = selectedOption.getAttribute('data-semester-id');
+                    semesterSelect.value = semesterId;
+                    semesterHidden.value = semesterId;
+                } else {
+                    semesterSelect.value = "";
+                    semesterHidden.value = "";
+                }
+            }
+
+            subjectSelect.addEventListener('change', updateSemester);
+            updateSemester();
+        });
+    </script>
+}

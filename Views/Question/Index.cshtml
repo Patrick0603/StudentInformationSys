@@ -1,0 +1,125 @@
+@model IList<StudentInformationSys.Models.Question>
+@{
+    ViewData["Title"] = "Questions";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0"><i class="bi bi-question-circle-fill me-2 text-primary"></i>@ViewBag.QuestionBank?.Name</h4>
+    <div>
+        @if (User.IsInRole("Faculty"))
+        {
+            <div class="btn-group">
+                <button type="button" class="btn btn-primary btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-plus-lg me-1"></i>Add Questions
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                    <li><a class="dropdown-item small" asp-action="Create" asp-route-questionBankId="@ViewBag.QuestionBank?.QuestionBankId"><i class="bi bi-file-earmark-plus me-2 text-primary"></i>Single Entry</a></li>
+                    <li><a class="dropdown-item small" asp-action="BulkCreate" asp-route-questionBankId="@ViewBag.QuestionBank?.QuestionBankId"><i class="bi bi-grid-3x3-gap me-2 text-success"></i>Bulk Entry</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item small" asp-action="Import" asp-route-questionBankId="@ViewBag.QuestionBank?.QuestionBankId"><i class="bi bi-file-earmark-arrow-up me-2 text-info"></i>Import from PDF/DOCX</a></li>
+                </ul>
+            </div>
+
+            <div class="btn-group ms-1">
+                <button type="button" class="btn btn-info btn-sm text-dark dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-stars me-1"></i>AI Question Gen
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                    <li><a class="dropdown-item small" asp-controller="AIQuestionGeneration" asp-action="Create" asp-route-questionBankId="@ViewBag.QuestionBank?.QuestionBankId" asp-route-mode="Topic"><i class="bi bi-chat-left-dots me-2 text-primary"></i>Generate by Topic</a></li>
+                    <li><a class="dropdown-item small" asp-controller="AIQuestionGeneration" asp-action="Create" asp-route-questionBankId="@ViewBag.QuestionBank?.QuestionBankId" asp-route-mode="Document"><i class="bi bi-file-earmark-pdf me-2 text-danger"></i>Generate from PDF/DOCX</a></li>
+                </ul>
+            </div>
+        }
+        <a asp-action="Index" asp-controller="QuestionBankHeader" class="btn btn-secondary btn-sm ms-1"><i class="bi bi-arrow-left me-1"></i>Back</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body p-3">
+        <form asp-action="Index" method="get" class="row g-2 mb-2">
+            <input type="hidden" name="questionBankId" value="@ViewBag.QuestionBank?.QuestionBankId" />
+            <div class="col-md-5">
+                <input type="text" name="searchTerm" class="form-control form-control-sm" placeholder="Search questions..." value="@ViewBag.SearchTerm" />
+            </div>
+            <div class="col-md-2">
+                <select name="difficulty" class="form-select form-select-sm" asp-items="ViewBag.Difficulties">
+                    <option value="">All Difficulties</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="btLevel" class="form-select form-select-sm" asp-items="ViewBag.BTLevels">
+                    <option value="">All BT Levels</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-secondary btn-sm w-100">Filter</button>
+            </div>
+        </form>
+        <div class="row g-2">
+            <div class="col-md-12">
+                <div class="d-flex gap-2 mb-2">
+                    <div class="small text-muted">@ViewBag.QuestionBank?.Subject?.Name</div>
+                    <div class="small text-muted">|</div>
+                    <div class="small text-muted">@ViewBag.QuestionBank?.Semester?.Name</div>
+                    <div class="small text-muted">|</div>
+                    <div class="small text-muted">@ViewBag.QuestionBank?.AcademicYear?.Name</div>
+                </div>
+                <div class="small text-muted">@ViewBag.QuestionBank?.Description</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Type</th>
+                        <th>Question</th>
+                        <th>Unit</th>
+                        <th>Topic</th>
+                        <th>BT Level</th>
+                        <th>Difficulty</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><span class="badge @(item.QuestionType == "MCQ" ? "bg-primary" : "bg-secondary")">@item.QuestionType</span></td>
+                            <td>
+                                <div class="text-truncate" style="max-width: 300px;">@item.QuestionText</div>
+                                @if (item.QuestionType == "MCQ")
+                                {
+                                    <div class="small text-muted mt-1">
+                                        @if (!string.IsNullOrEmpty(item.Option1)) { <div>1. @item.Option1</div> }
+                                        @if (!string.IsNullOrEmpty(item.Option2)) { <div>2. @item.Option2</div> }
+                                        @if (!string.IsNullOrEmpty(item.Option3)) { <div>3. @item.Option3</div> }
+                                        @if (!string.IsNullOrEmpty(item.Option4)) { <div>4. @item.Option4</div> }
+                                    </div>
+                                }
+                            </td>
+                            <td>@(item.Unit ?? "—")</td>
+                            <td>@(item.Topic ?? "—")</td>
+                            <td><span class="badge bg-info">@item.BTLevel</span></td>
+                            <td><span class="badge @(item.Difficulty == "Easy" ? "bg-success" : item.Difficulty == "Medium" ? "bg-warning" : "bg-danger")">@item.Difficulty</span></td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@item.QuestionId" class="btn btn-sm btn-outline-info"><i class="bi bi-eye"></i></a>
+                                @if (User.IsInRole("Faculty"))
+                                {
+                                    <a asp-action="Edit" asp-route-id="@item.QuestionId" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a>
+                                    <form asp-action="Delete" asp-route-id="@item.QuestionId" method="post" class="d-inline" onsubmit="return confirm('Delete this question?')">
+                                        @Html.AntiForgeryToken()
+                                        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash3"></i></button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

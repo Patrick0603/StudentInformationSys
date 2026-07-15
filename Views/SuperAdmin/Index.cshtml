@@ -1,0 +1,369 @@
+@model StudentInformationSys.Models.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    int studentPct = Model.TotalStudents > 0 ? (int)Math.Round(Model.ActiveStudents * 100.0 / Model.TotalStudents) : 0;
+    int facultyPct = Model.TotalFaculty  > 0 ? (int)Math.Round(Model.ActiveFaculty  * 100.0 / Model.TotalFaculty)  : 0;
+    int coursePct  = Model.TotalCourses  > 0 ? (int)Math.Round(Model.ActiveCourses  * 100.0 / Model.TotalCourses)  : 0;
+    int userPct    = Model.TotalUsers    > 0 ? (int)Math.Round(Model.ActiveUsers     * 100.0 / Model.TotalUsers)    : 0;
+}
+
+<div class="page-header">
+    <h2>Dashboard</h2>
+    <p>System overview — @DateTime.Now.ToString("dddd, dd MMMM yyyy")</p>
+</div>
+
+<!-- ── Row 1: Primary KPIs ───────────────────────────────────── -->
+<div class="row g-3 mb-3">
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-top">
+                <span class="kpi-label">Total Users</span>
+                <span class="kpi-icon"><i class="bi bi-people"></i></span>
+            </div>
+            <div class="kpi-value">@Model.TotalUsers</div>
+            <div class="kpi-bar-wrap">
+                <div class="kpi-bar" style="width:@userPct%"></div>
+            </div>
+            <div class="kpi-sub">
+                <span class="kpi-sub-good">@Model.ActiveUsers active</span>
+                <span class="kpi-sub-muted">@Model.InactiveUsers inactive</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-top">
+                <span class="kpi-label">Students</span>
+                <span class="kpi-icon"><i class="bi bi-mortarboard"></i></span>
+            </div>
+            <div class="kpi-value">@Model.TotalStudents</div>
+            <div class="kpi-bar-wrap">
+                <div class="kpi-bar" style="width:@studentPct%"></div>
+            </div>
+            <div class="kpi-sub">
+                <span class="kpi-sub-good">@Model.ActiveStudents active</span>
+                <span class="kpi-sub-muted">@Model.InactiveStudents inactive</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-top">
+                <span class="kpi-label">Teachers</span>
+                <span class="kpi-icon"><i class="bi bi-person-badge"></i></span>
+            </div>
+            <div class="kpi-value">@Model.TotalFaculty</div>
+            <div class="kpi-bar-wrap">
+                <div class="kpi-bar" style="width:@facultyPct%"></div>
+            </div>
+            <div class="kpi-sub">
+                <span class="kpi-sub-good">@Model.ActiveFaculty active</span>
+                <span class="kpi-sub-muted">@Model.InactiveFaculty inactive</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-top">
+                <span class="kpi-label">Courses</span>
+                <span class="kpi-icon"><i class="bi bi-book"></i></span>
+            </div>
+            <div class="kpi-value">@Model.TotalCourses</div>
+            <div class="kpi-bar-wrap">
+                <div class="kpi-bar" style="width:@coursePct%"></div>
+            </div>
+            <div class="kpi-sub">
+                <span class="kpi-sub-good">@Model.ActiveCourses active</span>
+                <span class="kpi-sub-muted">@(Model.TotalCourses - Model.ActiveCourses) inactive</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ── Row 2: Secondary counts + role breakdown ──────────────── -->
+<div class="row g-3 mb-3">
+
+    <div class="col-6 col-md-3">
+        <div class="mini-stat">
+            <div class="mini-stat-value">@Model.TotalColleges</div>
+            <div class="mini-stat-label">Colleges</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="mini-stat">
+            <div class="mini-stat-value">@Model.TotalDepartments</div>
+            <div class="mini-stat-label">Faculties</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="mini-stat">
+            <div class="mini-stat-value">@Model.TotalSubjects</div>
+            <div class="mini-stat-label">Subjects (@Model.ActiveSubjects active)</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="mini-stat">
+            <div class="mini-stat-value">@Model.TotalSemesters</div>
+            <div class="mini-stat-label">Semesters</div>
+        </div>
+    </div>
+
+    <!-- Role breakdown -->
+    <div class="col-12 col-md-6">
+        <div class="card h-100">
+            <div class="card-header">User Role Breakdown</div>
+            <div class="card-body">
+                <div class="role-row">
+                    <span class="role-name">Admins</span>
+                    <div class="role-bar-wrap">
+                        <div class="role-bar" style="width:@(Model.TotalUsers > 0 ? Model.TotalAdmins * 100 / Model.TotalUsers : 0)%"></div>
+                    </div>
+                    <span class="role-count">@Model.TotalAdmins</span>
+                </div>
+                <div class="role-row">
+                    <span class="role-name">Teachers</span>
+                    <div class="role-bar-wrap">
+                        <div class="role-bar" style="width:@(Model.TotalUsers > 0 ? Model.TotalFacultyUsers * 100 / Model.TotalUsers : 0)%"></div>
+                    </div>
+                    <span class="role-count">@Model.TotalFacultyUsers</span>
+                </div>
+                <div class="role-row">
+                    <span class="role-name">Students</span>
+                    <div class="role-bar-wrap">
+                        <div class="role-bar" style="width:@(Model.TotalUsers > 0 ? Model.TotalStudentUsers * 100 / Model.TotalUsers : 0)%"></div>
+                    </div>
+                    <span class="role-count">@Model.TotalStudentUsers</span>
+                </div>
+                <div class="role-row">
+                    <span class="role-name">Active</span>
+                    <div class="role-bar-wrap">
+                        <div class="role-bar role-bar-active" style="width:@userPct%"></div>
+                    </div>
+                    <span class="role-count">@Model.ActiveUsers / @Model.TotalUsers</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="col-12 col-md-6">
+        <div class="card h-100">
+            <div class="card-header">Quick Actions</div>
+            <div class="card-body d-flex flex-wrap gap-2 align-content-start">
+                <a asp-controller="Account" asp-action="Register" class="action-btn"><i class="bi bi-person-plus"></i> Add User</a>
+                <a asp-controller="SuperAdmin" asp-action="Users" class="action-btn"><i class="bi bi-people"></i> Manage Users</a>
+                <a asp-controller="FacultyManagement" asp-action="Create" class="action-btn"><i class="bi bi-person-badge"></i> Add Teacher</a>
+                <a asp-controller="StudentManagement" asp-action="Create" class="action-btn"><i class="bi bi-mortarboard"></i> Add Student</a>
+                <a asp-controller="College" asp-action="Create" class="action-btn"><i class="bi bi-building"></i> Add College</a>
+                <a asp-controller="Department" asp-action="Create" class="action-btn"><i class="bi bi-diagram-3"></i> Add Department</a>
+                <a asp-controller="Course" asp-action="Create" class="action-btn"><i class="bi bi-book"></i> Add Course</a>
+                <a asp-controller="Subject" asp-action="Create" class="action-btn"><i class="bi bi-journal-plus"></i> Add Subject</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ── Row 3: Recent Users ────────────────────────────────────── -->
+@if (Model.RecentUsers.Any())
+{
+    <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Recent Users</span>
+            <a asp-controller="SuperAdmin" asp-action="Users" class="action-btn" style="padding:4px 10px;font-size:12px;">View All</a>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var u in Model.RecentUsers)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@u.FullName</td>
+                                <td class="text-muted">@u.Email</td>
+                                <td><span class="role-badge">@u.Role</span></td>
+                                <td>
+                                    @if (u.IsActive)
+                                    {
+                                        <span class="status-dot active"></span><span class="status-text">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-dot inactive"></span><span class="status-text text-muted">Inactive</span>
+                                    }
+                                </td>
+                                <td class="text-muted">@u.CreatedAt.ToString("dd MMM yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+/* ── KPI Cards ─────────────────────────────────────── */
+.kpi-card {
+    background: #fff;
+    border: 1px solid #e4e4e7;
+    border-radius: 10px;
+    padding: 18px 20px 14px;
+}
+
+.kpi-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+}
+
+.kpi-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #71717a;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.kpi-icon {
+    color: #a1a1aa;
+    font-size: 16px;
+}
+
+.kpi-value {
+    font-size: 32px;
+    font-weight: 700;
+    color: #18181b;
+    line-height: 1;
+    margin-bottom: 12px;
+}
+
+.kpi-bar-wrap {
+    height: 3px;
+    background: #f4f4f5;
+    border-radius: 2px;
+    margin-bottom: 8px;
+    overflow: hidden;
+}
+
+.kpi-bar {
+    height: 100%;
+    background: #18181b;
+    border-radius: 2px;
+    min-width: 4px;
+    transition: width 0.6s ease;
+}
+
+.kpi-sub {
+    display: flex;
+    gap: 12px;
+    font-size: 12px;
+}
+
+.kpi-sub-good  { color: #3f3f46; font-weight: 500; }
+.kpi-sub-muted { color: #a1a1aa; }
+
+/* ── Mini stat ─────────────────────────────────────── */
+.mini-stat {
+    background: #fff;
+    border: 1px solid #e4e4e7;
+    border-radius: 10px;
+    padding: 14px 18px;
+}
+
+.mini-stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: #18181b;
+    line-height: 1;
+}
+
+.mini-stat-label {
+    font-size: 12px;
+    color: #71717a;
+    margin-top: 4px;
+}
+
+/* ── Role breakdown ────────────────────────────────── */
+.role-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.role-row:last-child { margin-bottom: 0; }
+
+.role-name {
+    width: 64px;
+    font-size: 12.5px;
+    color: #52525b;
+    flex-shrink: 0;
+}
+
+.role-bar-wrap {
+    flex: 1;
+    height: 6px;
+    background: #f4f4f5;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.role-bar {
+    height: 100%;
+    background: #3f3f46;
+    border-radius: 3px;
+    min-width: 3px;
+    transition: width 0.6s ease;
+}
+
+.role-bar-active { background: #18181b; }
+
+.role-count {
+    font-size: 12px;
+    font-weight: 600;
+    color: #3f3f46;
+    width: 52px;
+    text-align: right;
+    flex-shrink: 0;
+}
+
+/* ── Recent users table ────────────────────────────── */
+.role-badge {
+    font-size: 11px;
+    font-weight: 600;
+    color: #3f3f46;
+    background: #f4f4f5;
+    border: 1px solid #e4e4e7;
+    border-radius: 4px;
+    padding: 2px 8px;
+}
+
+.status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: middle;
+}
+
+.status-dot.active   { background: #18181b; }
+.status-dot.inactive { background: #d4d4d8; }
+.status-text { font-size: 12.5px; vertical-align: middle; }
+</style>

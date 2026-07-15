@@ -1,0 +1,72 @@
+@model IList<StudentInformationSys.Models.Subject>
+@{
+    ViewData["Title"] = "Subjects";
+    var grouped = ViewBag.Grouped as Dictionary<string, List<StudentInformationSys.Models.Subject>>;
+    var studentDept = ViewBag.StudentDept as string;
+}
+
+<div class="page-header">
+    <h2>Subjects</h2>
+    <p>
+        @if (!string.IsNullOrEmpty(studentDept))
+        {
+            <span>Showing subjects for <strong>@studentDept</strong></span>
+        }
+        else
+        {
+            <span>All available subjects</span>
+        }
+    </p>
+</div>
+
+@if (grouped == null || !grouped.Any())
+{
+    <div class="card">
+        <div class="card-body text-center py-5 text-muted">
+            <i class="bi bi-journal-text" style="font-size:2rem;"></i>
+            <p class="mt-2 mb-0">No subjects found.</p>
+        </div>
+    </div>
+}
+else
+{
+    @foreach (var group in grouped)
+    {
+        <div class="mb-4">
+            <div class="section-title mb-2">@group.Key</div>
+            <div class="card">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Subject</th>
+                                    <th>Code</th>
+                                    <th>Course</th>
+                                    <th>Semester</th>
+                                    <th>Credits</th>
+                                    <th>Faculty</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var (s, i) in group.Value.Select((x, i) => (x, i + 1)))
+                                {
+                                    <tr>
+                                        <td class="text-muted small">@i</td>
+                                        <td class="fw-semibold">@s.Name</td>
+                                        <td><span class="badge bg-secondary">@(s.Code ?? "—")</span></td>
+                                        <td>@(s.Course?.Name ?? "—")</td>
+                                        <td>@(s.Semester?.Name ?? "—")</td>
+                                        <td>@s.Credits</td>
+                                        <td>@(s.FacultyMember?.FullName ?? "—")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}

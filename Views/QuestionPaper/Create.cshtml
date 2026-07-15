@@ -1,0 +1,72 @@
+@{
+    ViewData["Title"] = "Generate Question Paper";
+}
+
+<div class="page-header">
+    <h2>Generate Question Paper</h2>
+    <p class="text-muted mb-0">Create a print-ready exam paper from a selected structure template</p>
+</div>
+
+<div class="row mt-3 g-3">
+    <div class="col-12 col-md-6">
+        <div class="kpi-card">
+            <h4 class="mb-3">Generation Parameters</h4>
+            
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-danger">
+                        <div asp-validation-summary="All"></div>
+                    </div>
+                }
+
+                <div class="mb-3">
+                    <label class="form-label" for="patternId">Paper Pattern Template</label>
+                    <select name="patternId" id="patternId" class="form-select" asp-items="ViewBag.Patterns" required>
+                        <option value="">-- Select Template --</option>
+                    </select>
+                    <div class="form-text">Controls subject, semester, marks, and section structure.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="academicYearId">Academic Year</label>
+                    <select name="academicYearId" id="academicYearId" class="form-select" asp-items="ViewBag.AcademicYears" required>
+                        <option value="">-- Select Academic Year --</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="paperName">Paper / Exam Title</label>
+                    <input name="paperName" id="paperName" class="form-control" placeholder="e.g. End Semester Theory Examination" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="examDateString">Exam Date</label>
+                    <input name="examDateString" id="examDateString" class="form-control" placeholder="e.g. 25/11/2026 or November 25, 2026" required />
+                    <div class="form-text">Will be displayed exactly as entered on the paper header.</div>
+                </div>
+
+                <div class="d-flex gap-2 justify-content-end mt-4">
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-cpu-fill me-1"></i>Generate Paper
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <div class="kpi-card h-100">
+            <h4 class="mb-3">How it works</h4>
+            <ol class="ps-3 mb-0">
+                <li class="mb-2"><strong>Filters questions:</strong> Matches questions in the Question Bank associated with the selected pattern's subject, semester, and marks.</li>
+                <li class="mb-2"><strong>Randomizes choices:</strong> Candidate pools are randomized so each generated paper is unique.</li>
+                <li class="mb-2"><strong>Semantic Analysis Duplicate check:</strong> Runs a semantic similarity evaluation (powered by Gemini) to filter out duplicate or highly similar questions from the paper.</li>
+                <li class="mb-2"><strong>QuestPDF Render:</strong> Places the selected questions into a print-ready A4 PDF format.</li>
+            </ol>
+        </div>
+    </div>
+</div>

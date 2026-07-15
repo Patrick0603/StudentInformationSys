@@ -1,0 +1,82 @@
+@model StudentInformationSys.Models.FacultyMember
+@{
+    ViewData["Title"] = "Assign Subjects";
+    var subjects = ViewBag.Subjects as List<StudentInformationSys.Models.Subject> ?? new List<StudentInformationSys.Models.Subject>();
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-journal-plus me-2"></i>Assign Subjects to @Model.FullName</h5>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-muted">
+                    Manage subject assignments for <strong>@Model.FullName</strong> in the <strong>@(Model.Department?.Name ?? "—")</strong> department.
+                </p>
+                <form asp-action="AssignSubjects" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    
+                    @if (!subjects.Any())
+                    {
+                        <div class="alert alert-info">
+                            No active subjects found in the <strong>@(Model.Department?.Name ?? "—")</strong> department.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width: 50px;">Select</th>
+                                        <th>Subject Name</th>
+                                        <th>Code</th>
+                                        <th>Course</th>
+                                        <th>Semester</th>
+                                        <th>Current Assignment</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var s in subjects)
+                                    {
+                                        var isAssignedToThis = s.FacultyMemberId == Model.Id;
+                                        <tr>
+                                            <td>
+                                                <input type="checkbox" name="selectedSubjectIds" value="@s.Id" class="form-check-input" @(isAssignedToThis ? "checked" : "") />
+                                            </td>
+                                            <td class="fw-semibold">@s.Name</td>
+                                            <td><span class="badge bg-secondary">@(s.Code ?? "—")</span></td>
+                                            <td>@(s.Course?.Name ?? "—")</td>
+                                            <td>@(s.Semester?.Name ?? "—")</td>
+                                            <td>
+                                                @if (isAssignedToThis)
+                                                {
+                                                    <span class="badge bg-success">Assigned to @Model.FullName</span>
+                                                }
+                                                else if (s.FacultyMemberId != null)
+                                                {
+                                                    <span class="badge bg-warning text-dark">Assigned to @s.FacultyMember?.FullName</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">Unassigned</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Save Assignments</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

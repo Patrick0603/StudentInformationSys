@@ -1,0 +1,220 @@
+@model StudentInformationSys.Models.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Sign In";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In — SIS</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+
+        body {
+            min-height: 100vh;
+            background-image: url('/images/login-bg.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 0;
+        }
+
+        .login-card {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 400px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .login-body { padding: 36px 36px 28px; }
+
+        .login-head { text-align: center; margin-bottom: 28px; }
+        .login-head i { font-size: 28px; color: #111; }
+        .login-head h2 { font-size: 19px; font-weight: 700; color: #111; margin: 8px 0 3px; letter-spacing: -0.02em; }
+        .login-head p { font-size: 13px; color: #888; }
+
+        .field-label { display: block; font-size: 12.5px; font-weight: 600; color: #333; margin-bottom: 5px; }
+        .input-wrap { position: relative; margin-bottom: 14px; }
+        .input-wrap i { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #bbb; font-size: 14px; pointer-events: none; }
+        .input-wrap input {
+            width: 100%; padding: 10px 12px 10px 34px;
+            border: 1.5px solid #e5e5e5; border-radius: 8px;
+            font-size: 13.5px; color: #111; background: #fafafa; outline: none;
+            transition: border-color .15s, box-shadow .15s, background .15s;
+        }
+        .input-wrap input:focus { border-color: #111; background: #fff; box-shadow: 0 0 0 3px rgba(0,0,0,.07); }
+
+        .field-error { display: block; font-size: 11.5px; color: #c00; margin-top: -8px; margin-bottom: 10px; }
+
+        .remember-row { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+        .remember-row input[type="checkbox"] { width: 15px; height: 15px; accent-color: #111; cursor: pointer; }
+        .remember-row label { font-size: 13px; color: #666; cursor: pointer; }
+
+        .btn-signin {
+            width: 100%; padding: 11px; background: #111; border: none;
+            border-radius: 8px; color: #fff; font-size: 14px; font-weight: 600;
+            cursor: pointer; letter-spacing: .01em; transition: background .15s;
+        }
+        .btn-signin:hover { background: #333; }
+
+        .error-box {
+            background: #fff5f5; border: 1px solid #f5c6c6; border-radius: 8px;
+            padding: 10px 14px; font-size: 12.5px; color: #c00; margin-bottom: 16px;
+        }
+
+        .success-box {
+            background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px;
+            padding: 10px 14px; font-size: 12.5px; color: #166534; margin-bottom: 16px;
+        }
+
+        /* ── Register section ── */
+        .register-section {
+            border-top: 1px solid #f0f0f0;
+            padding: 20px 36px 24px;
+            background: #fafafa;
+        }
+
+        .register-label {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .register-btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .btn-register {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 10px;
+            border: 1.5px solid #e5e5e5;
+            border-radius: 8px;
+            background: #fff;
+            color: #333;
+            font-size: 12.5px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: border-color .15s, background .15s, color .15s;
+        }
+
+        .btn-register:hover {
+            border-color: #111;
+            background: #111;
+            color: #fff;
+        }
+
+        .btn-register i { font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+
+    <div class="login-body">
+
+        <div class="login-head">
+            <i class="bi bi-mortarboard-fill"></i>
+            <h2>Student Information System</h2>
+            <p>Sign in to continue</p>
+        </div>
+
+        @if (TempData["RegSuccess"] != null || TempData["Success"] != null)
+        {
+            <div class="success-box">
+                <i class="bi bi-check-circle me-1"></i>@(TempData["RegSuccess"] ?? TempData["Success"])
+            </div>
+        }
+
+        @{
+            var hasErrors = ViewContext.ViewData.ModelState.Values.Any(v => v.Errors.Count > 0);
+        }
+        @if (hasErrors)
+        {
+            <div class="error-box">
+                <i class="bi bi-exclamation-circle me-1"></i>
+                @foreach (var err in ViewContext.ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <span>@err.ErrorMessage</span>
+                }
+            </div>
+        }
+
+        <form asp-action="Login" method="post" novalidate>
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+
+            <label class="field-label">Email address</label>
+            <div class="input-wrap">
+                <i class="bi bi-envelope"></i>
+                <input asp-for="Email" type="email" placeholder="you@example.com" autocomplete="email" autofocus />
+            </div>
+            <span asp-validation-for="Email" class="field-error"></span>
+
+            <label class="field-label">Password</label>
+            <div class="input-wrap">
+                <i class="bi bi-lock"></i>
+                <input asp-for="Password" type="password" placeholder="Enter your password" autocomplete="current-password" />
+            </div>
+            <span asp-validation-for="Password" class="field-error"></span>
+
+            <div class="remember-row">
+                <input asp-for="RememberMe" type="checkbox" id="rememberMe" />
+                <label for="rememberMe">Keep me signed in</label>
+            </div>
+
+            <button type="submit" class="btn-signin">Sign In</button>
+        </form>
+
+    </div>
+
+    <div class="register-section">
+        <p class="register-label">New here? Register now</p>
+        <div class="register-btns">
+            <a href="/Account/RegisterStudent" class="btn-register">
+                <i class="bi bi-mortarboard"></i> Student
+            </a>
+            <a href="/Account/RegisterFaculty" class="btn-register">
+                <i class="bi bi-person-badge"></i> Faculty
+            </a>
+        </div>
+    </div>
+
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,371 @@
+@model StudentInformationSys.Models.PaperPattern
+@{
+    ViewData["Title"] = "Edit Paper Pattern";
+}
+
+@functions {
+    public string IsChecked(string? distribution, string val)
+    {
+        if (string.IsNullOrWhiteSpace(distribution)) return "";
+        var parts = distribution.Split(',').Select(x => x.Trim());
+        return parts.Contains(val) ? "checked" : "";
+    }
+}
+
+<div class="page-header">
+    <h2>Edit Paper Pattern</h2>
+    <p class="text-muted mb-0">Modify the template and rules for generating exam question papers</p>
+</div>
+
+<form asp-action="Edit" method="post" id="patternForm">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    <div class="row g-3 mt-2">
+        <!-- Metadata Section -->
+        <div class="col-12 col-md-4">
+            <div class="kpi-card h-100">
+                <h4 class="mb-3">General Information</h4>
+                
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label">Pattern Name</label>
+                    <input asp-for="Name" class="form-control" placeholder="e.g. Mid-Term Physics Template" required />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="DepartmentId" class="form-label">Faculty/Department</label>
+                    <select asp-for="DepartmentId" class="form-select" id="FacultySelect" asp-items="ViewBag.Departments" required>
+                        <option value="">-- Select Faculty --</option>
+                    </select>
+                    <span asp-validation-for="DepartmentId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="CourseId" class="form-label">Course</label>
+                    <select asp-for="CourseId" class="form-select" id="CourseSelect" asp-items="ViewBag.Courses" required>
+                        <option value="">-- Select Course --</option>
+                    </select>
+                    <span asp-validation-for="CourseId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="SubjectId" class="form-label">Subject</label>
+                    <select asp-for="SubjectId" class="form-select" id="SubjectSelect" asp-items="ViewBag.Subjects" required>
+                        <option value="">-- Select Subject --</option>
+                    </select>
+                    <span asp-validation-for="SubjectId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="SemesterId" class="form-label">Semester</label>
+                    <select asp-for="SemesterId" class="form-select" id="SemesterSelect" asp-items="ViewBag.Semesters" required>
+                        <option value="">-- Select Semester --</option>
+                    </select>
+                    <span asp-validation-for="SemesterId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ExamType" class="form-label">Exam Type</label>
+                    <select asp-for="ExamType" class="form-select" required>
+                        @foreach (var type in ViewBag.ExamTypes)
+                        {
+                            <option value="@type" selected="@(Model.ExamType == type ? "selected" : null)">@type</option>
+                        }
+                    </select>
+                    <span asp-validation-for="ExamType" class="text-danger"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <label asp-for="TotalMarks" class="form-label">Total Marks</label>
+                        <input asp-for="TotalMarks" type="number" class="form-control" required min="1" max="1000" id="totalMarksInput" />
+                        <span asp-validation-for="TotalMarks" class="text-danger"></span>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <label asp-for="DurationMinutes" class="form-label">Duration (Mins)</label>
+                        <input asp-for="DurationMinutes" type="number" class="form-control" required min="1" max="480" />
+                        <span asp-validation-for="DurationMinutes" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pattern Sections -->
+        <div class="col-12 col-md-8">
+            <div class="kpi-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="mb-0">Sections & Rules</h4>
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="addSectionBtn">
+                        <i class="bi bi-plus-lg me-1"></i>Add Section
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table align-middle" id="sectionsTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 15%;">Section</th>
+                                <th style="width: 10%;">Questions</th>
+                                <th style="width: 10%;">Marks / Q</th>
+                                <th style="width: 12%;">Type</th>
+                                <th style="width: 25%;">BT Levels</th>
+                                <th style="width: 20%;">Difficulties</th>
+                                <th style="width: 8%;"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.Sections.Count; i++)
+                            {
+                                var sec = Model.Sections.ElementAt(i);
+                                <tr>
+                                    <td>
+                                        <input type="hidden" name="sections[@i].SectionName" value="@sec.SectionName" class="sec-name-hidden" />
+                                        <span class="sec-name-text fw-bold">@sec.SectionName</span>
+                                    </td>
+                                    <td>
+                                        <input name="sections[@i].QuestionCount" type="number" class="form-control form-control-sm val-change" required min="1" value="@sec.QuestionCount" />
+                                    </td>
+                                    <td>
+                                        <input name="sections[@i].MarksPerQuestion" type="number" class="form-control form-control-sm val-change" required min="1" value="@sec.MarksPerQuestion" />
+                                    </td>
+                                    <td>
+                                        <select name="sections[@i].QuestionType" class="form-select form-select-sm">
+                                            <option value="All" selected="@(sec.QuestionType == "All" ? "selected" : null)">All Types</option>
+                                            <option value="MCQ" selected="@(sec.QuestionType == "MCQ" ? "selected" : null)">MCQ Only</option>
+                                            <option value="Text" selected="@(sec.QuestionType == "Text" ? "selected" : null)">Text Only</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex flex-wrap gap-1 align-items-center">
+                                            <label class="me-2 mb-0"><input type="checkbox" class="bt-chk" value="BT1" @IsChecked(sec.BTLevelDistribution, "BT1") /> BT1</label>
+                                            <label class="me-2 mb-0"><input type="checkbox" class="bt-chk" value="BT2" @IsChecked(sec.BTLevelDistribution, "BT2") /> BT2</label>
+                                            <label class="me-2 mb-0"><input type="checkbox" class="bt-chk" value="BT3" @IsChecked(sec.BTLevelDistribution, "BT3") /> BT3</label>
+                                            <label class="me-2 mb-0"><input type="checkbox" class="bt-chk" value="BT4" @IsChecked(sec.BTLevelDistribution, "BT4") /> BT4</label>
+                                            <label class="me-2 mb-0"><input type="checkbox" class="bt-chk" value="BT5" @IsChecked(sec.BTLevelDistribution, "BT5") /> BT5</label>
+                                            <label class="me-2 mb-0"><input type="checkbox" class="bt-chk" value="BT6" @IsChecked(sec.BTLevelDistribution, "BT6") /> BT6</label>
+                                            <input type="hidden" class="bt-dist-input" name="sections[@i].BTLevelDistribution" value="@sec.BTLevelDistribution" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex flex-wrap gap-1 align-items-center">
+                                            <label class="me-2 mb-0"><input type="checkbox" class="diff-chk" value="Easy" @IsChecked(sec.DifficultyDistribution, "Easy") /> Easy</label>
+                                            <label class="me-2 mb-0"><input type="checkbox" class="diff-chk" value="Medium" @IsChecked(sec.DifficultyDistribution, "Medium") /> Med</label>
+                                            <label class="me-2 mb-0"><input type="checkbox" class="diff-chk" value="Hard" @IsChecked(sec.DifficultyDistribution, "Hard") /> Hard</label>
+                                            <input type="hidden" class="diff-dist-input" name="sections[@i].DifficultyDistribution" value="@sec.DifficultyDistribution" />
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-sm btn-outline-danger remove-section-btn">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-3 p-3 bg-light border d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>Section Marks Sum: </strong><span id="marksSumDisplay" class="fs-5 text-primary">0</span> Marks
+                    </div>
+                    <div class="text-muted small">
+                        Must equal Total Marks specified in General Information.
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 justify-content-end mt-4">
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary" id="savePatternSubmitBtn">Update Pattern</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Relational data
+            var courses = @Html.Raw(ViewBag.CoursesJson);
+            var subjects = @Html.Raw(ViewBag.SubjectsJson);
+            var semesters = @Html.Raw(ViewBag.SemestersJson);
+
+            // Cascading Dropdowns Logic
+            $('#FacultySelect').change(function() {
+                var facultyId = parseInt($(this).val()) || 0;
+                
+                var filteredCourses = courses.filter(function(c) {
+                    return c.DepartmentId === facultyId;
+                });
+
+                var courseSelect = $('#CourseSelect');
+                courseSelect.empty().append('<option value="">-- Select Course --</option>');
+                filteredCourses.forEach(function(c) {
+                    courseSelect.append($('<option></option>').val(c.Id).text(c.Name));
+                });
+
+                $('#SubjectSelect').empty().append('<option value="">-- Select Subject --</option>');
+                calculateTotalMarksSum();
+            });
+
+            $('#CourseSelect').change(function() {
+                var courseId = parseInt($(this).val()) || 0;
+
+                var filteredSubjects = subjects.filter(function(s) {
+                    return s.CourseId === courseId;
+                });
+
+                var subjectSelect = $('#SubjectSelect');
+                subjectSelect.empty().append('<option value="">-- Select Subject --</option>');
+                filteredSubjects.forEach(function(s) {
+                    subjectSelect.append($('<option></option>').val(s.Id).text(s.Name));
+                });
+            });
+
+            $('#SubjectSelect').change(function() {
+                var subjectId = parseInt($(this).val()) || 0;
+                
+                var match = subjects.find(function(s) {
+                    return s.Id === subjectId;
+                });
+
+                if (match) {
+                    $('#SemesterSelect').val(match.SemesterId).trigger('change');
+                }
+            });
+
+            // Add Row
+            $('#addSectionBtn').click(function() {
+                var count = $('#sectionsTable tbody tr').length;
+                var letter = String.fromCharCode(65 + count); // A, B, C...
+                var row = `<tr>
+                    <td>
+                        <input type="hidden" name="sections[${count}].SectionName" value="Section ${letter}" class="sec-name-hidden" />
+                        <span class="sec-name-text fw-bold">Section ${letter}</span>
+                    </td>
+                    <td>
+                        <input name="sections[${count}].QuestionCount" type="number" class="form-control form-control-sm val-change" required min="1" value="3" />
+                    </td>
+                    <td>
+                        <input name="sections[${count}].MarksPerQuestion" type="number" class="form-control form-control-sm val-change" required min="1" value="5" />
+                    </td>
+                    <td>
+                        <select name="sections[${count}].QuestionType" class="form-select form-select-sm">
+                            <option value="All">All Types</option>
+                            <option value="MCQ">MCQ Only</option>
+                            <option value="Text">Text Only</option>
+                        </select>
+                    </td>
+                    <td>
+                        <div class="d-flex flex-wrap gap-1 align-items-center">
+                            <label class="me-2 mb-0"><input type="checkbox" class="bt-chk" value="BT1" checked /> BT1</label>
+                            <label class="me-2 mb-0"><input type="checkbox" class="bt-chk" value="BT2" /> BT2</label>
+                            <label class="me-2 mb-0"><input type="checkbox" class="bt-chk" value="BT3" checked /> BT3</label>
+                            <label class="me-2 mb-0"><input type="checkbox" class="bt-chk" value="BT4" /> BT4</label>
+                            <label class="me-2 mb-0"><input type="checkbox" class="bt-chk" value="BT5" /> BT5</label>
+                            <label class="me-2 mb-0"><input type="checkbox" class="bt-chk" value="BT6" /> BT6</label>
+                            <input type="hidden" class="bt-dist-input" name="sections[${count}].BTLevelDistribution" value="BT1,BT3" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex flex-wrap gap-1 align-items-center">
+                            <label class="me-2 mb-0"><input type="checkbox" class="diff-chk" value="Easy" checked /> Easy</label>
+                            <label class="me-2 mb-0"><input type="checkbox" class="diff-chk" value="Medium" checked /> Med</label>
+                            <label class="me-2 mb-0"><input type="checkbox" class="diff-chk" value="Hard" /> Hard</label>
+                            <input type="hidden" class="diff-dist-input" name="sections[${count}].DifficultyDistribution" value="Easy,Medium" />
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm btn-outline-danger remove-section-btn">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>`;
+                
+                $('#sectionsTable tbody').append(row);
+                reIndexSections();
+                calculateTotalMarksSum();
+            });
+
+            $(document).on('click', '.remove-section-btn', function() {
+                if ($('#sectionsTable tbody tr').length > 1) {
+                    $(this).closest('tr').remove();
+                    reIndexSections();
+                    calculateTotalMarksSum();
+                } else {
+                    alert("A pattern must contain at least one section.");
+                }
+            });
+
+            // Checked checkbox distribution collector
+            $(document).on('change', '.bt-chk, .diff-chk', function() {
+                var cell = $(this).closest('td');
+                var selected = [];
+                cell.find('input[type="checkbox"]:checked').each(function() {
+                    selected.push($(this).val());
+                });
+                
+                if (selected.length === 0) {
+                    alert("Please select at least one option.");
+                    $(this).prop('checked', true); // revert
+                    return;
+                }
+                
+                cell.find('input[type="hidden"]').val(selected.join(','));
+            });
+
+            $(document).on('input change', '.val-change', function() {
+                calculateTotalMarksSum();
+            });
+
+            function reIndexSections() {
+                $('#sectionsTable tbody tr').each(function(index, tr) {
+                    var letter = String.fromCharCode(65 + index);
+                    
+                    $(tr).find('.sec-name-hidden').val("Section " + letter);
+                    $(tr).find('.sec-name-text').text("Section " + letter);
+
+                    $(tr).find('input, select').each(function(i, el) {
+                        var name = $(el).attr('name');
+                        if (name) {
+                            var newName = name.replace(/sections\[\d+\]/, 'sections[' + index + ']');
+                            $(el).attr('name', newName);
+                        }
+                    });
+                });
+            }
+
+            function calculateTotalMarksSum() {
+                var sum = 0;
+                $('#sectionsTable tbody tr').each(function(index, tr) {
+                    var countInput = $(tr).find('input[name*="QuestionCount"]');
+                    var marksInput = $(tr).find('input[name*="MarksPerQuestion"]');
+                    
+                    var count = parseInt($(countInput).val()) || 0;
+                    var marks = parseInt($(marksInput).val()) || 0;
+                    
+                    sum += (count * marks);
+                });
+                
+                $('#marksSumDisplay').text(sum);
+                var totalMarksVal = parseInt($('#totalMarksInput').val()) || 0;
+                if (sum === totalMarksVal) {
+                    $('#marksSumDisplay').removeClass('text-danger').addClass('text-primary');
+                    $('#savePatternSubmitBtn').prop('disabled', false);
+                } else {
+                    $('#marksSumDisplay').removeClass('text-primary').addClass('text-danger');
+                    $('#savePatternSubmitBtn').prop('disabled', true);
+                }
+            }
+
+            $('#totalMarksInput').on('input change', function() {
+                calculateTotalMarksSum();
+            });
+
+            calculateTotalMarksSum();
+        });
+    </script>
+}

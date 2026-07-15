@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SIS</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a asp-controller="Home" asp-action="Index" class="sidebar-brand">
+                <i class="bi bi-mortarboard-fill"></i>
+                <span>SIS</span>
+            </a>
+            <button class="sidebar-toggle-btn" id="sidebarToggle" title="Collapse sidebar">
+                <i class="bi bi-chevron-left"></i>
+            </button>
+        </div>
+
+        <div class="sidebar-user">
+            <div class="user-avatar">
+                @{ var initials = (User.Identity!.Name ?? "U").Substring(0, 1).ToUpper(); }
+                @initials
+            </div>
+            <div class="user-info">
+                <div class="user-name">@User.Identity!.Name</div>
+                <div class="user-role">
+                    @if (User.IsInRole("SuperAdmin"))      { <span>Super Admin</span> }
+                    else if (User.IsInRole("GlobalAdmin")) { <span>Global Admin</span> }
+                    else if (User.IsInRole("Admin"))       { <span>Admin</span> }
+                    else if (User.IsInRole("Faculty"))     { <span>Teacher</span> }
+                    else if (User.IsInRole("Student"))     { <span>Student</span> }
+                </div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            @* ── SuperAdmin ─────────────────────────────────────── *@
+            @if (User.IsInRole("SuperAdmin"))
+            {
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "SuperAdmin" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")"
+                   asp-controller="SuperAdmin" asp-action="Index">
+                    <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+                </a>
+
+                <div class="nav-section">Users</div>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "SuperAdmin" && ViewContext.RouteData.Values["action"]?.ToString() == "Users" ? "active" : "")"
+                   asp-controller="SuperAdmin" asp-action="Users">
+                    <i class="bi bi-people"></i><span>All Users</span>
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Account" && ViewContext.RouteData.Values["action"]?.ToString() == "Register" ? "active" : "")"
+                   asp-controller="Account" asp-action="Register">
+                    <i class="bi bi-person-plus"></i><span>Add User</span>
+                </a>
+
+
+                <div class="nav-section">People</div>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "FacultyManagement" ? "active" : "")"
+                   asp-controller="FacultyManagement" asp-action="Index">
+                    <i class="bi bi-person-badge"></i><span>Teachers</span>
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "StudentManagement" ? "active" : "")"
+                   asp-controller="StudentManagement" asp-action="Index">
+                    <i class="bi bi-mortarboard"></i><span>Students</span>
+                </a>
+
+                <div class="nav-section">Institution</div>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "College" ? "active" : "")"
+                   asp-controller="College" asp-action="Index">
+                    <i class="bi bi-building"></i><span>Colleges</span>
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Department" ? "active" : "")"
+                   asp-controller="Department" asp-action="Index">
+                    <i class="bi bi-diagram-3"></i><span>Faculties</span>
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Course" ? "active" : "")"
+                   asp-controller="Course" asp-action="Index">
+                    <i class="bi bi-book"></i><span>Courses</span>
+                </a>
+
+                <div class="nav-section">Academic</div>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "AcademicYear" ? "active" : "")"
+                   asp-controller="AcademicYear" asp-action="Index">
+                    <i class="bi bi-calendar3"></i><span>Academic Years</span>
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Semester" ? "active" : "")"
+                   asp-controller="Semester" asp-action="Index">
+                    <i class="bi bi-layers"></i><span>Semesters</span>
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Subject" ? "active" : "")"
+                   asp-controller="Subject" asp-action="Index">
+                    <i class="bi bi-journal-text"></i><span>Subjects</span>
+                </a>
+
+                <div class="nav-section">Examination</div>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "PaperPattern" ? "active" : "")"
+                   asp-controller="PaperPattern" asp-action="Index">
+                    <i class="bi bi-file-earmark-ruled"></i><span>Paper Patterns</span>
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "QuestionPaper" ? "active" : "")"
+                   asp-controller="QuestionPaper" asp-action="Index">
+                    <i class="bi bi-file-earmark-text"></i><span>Question Papers</span>
+                </a>
+
+                <div class="nav-section">Lookup</div>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Gender" ? "active" : "")"
+                   asp-controller="Gender" asp-action="Index">
+                    <i class="bi bi-gender-ambiguous"></i><span>Genders</span>
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Category" ? "active" : "")"
+                   asp-controller="Category" asp-action="Index">
+                    <i class="bi bi-tags"></i><span>Categories</span>
+                </a>
+            }
+
+            @* ── Admin ───────────────────────────────────────────── *@
+            @if ((User.IsInRole("Admin") || User.IsInRole("GlobalAdmin")) && !User.IsInRole("SuperAdmin"))
+            {
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")"
+                   asp-controller="Admin" asp-action="Index">
+                    <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+                </a>
+
+                <div class="nav-section">Users</div>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Account" && ViewContext.RouteData.Values["action"]?.ToString() == "Register" ? "active" : "")"
+                   asp-controller="Account" asp-action="Register">
+                    <i class="bi bi-person-plus"></i><span>Add User</span>
+                </a>
+
+
+                <div class="nav-section">People</div>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "FacultyManagement" ? "active" : "")"
+                   asp-controller="FacultyManagement" asp-action="Index">
+                    <i class="bi bi-person-badge"></i><span>Teachers</span>
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "StudentManagement" ? "active" : "")"
+                   asp-controller="StudentManagement" asp-action="Index">
+                    <i class="bi bi-mortarboard"></i><span>Students</span>
+                </a>
+
+                <div class="nav-section">Institution</div>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "College" ? "active" : "")"
+                   asp-controller="College" asp-action="Index">
+                    <i class="bi bi-building"></i><span>Colleges</span>
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Department" ? "active" : "")"
+                   asp-controller="Department" asp-action="Index">
+                    <i class="bi bi-diagram-3"></i><span>Faculties</span>
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Course" ? "active" : "")"
+                   asp-controller="Course" asp-action="Index">
+                    <i class="bi bi-book"></i><span>Courses</span>
+                </a>
+
+                <div class="nav-section">Academic</div>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "AcademicYear" ? "active" : "")"
+                   asp-controller="AcademicYear" asp-action="Index">
+                    <i class="bi bi-calendar3"></i><span>Academic Years</span>
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Semester" ? "active" : "")"
+                   asp-controller="Semester" asp-action="Index">
+                    <i class="bi bi-layers"></i><span>Semesters</span>
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Subject" ? "active" : "")"
+                   asp-controller="Subject" asp-action="Index">
+                    <i class="bi bi-journal-text"></i><span>Subjects</span>
+                </a>
+
+                <div class="nav-section">Examination</div>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "PaperPattern" ? "active" : "")"
+                   asp-controller="PaperPattern" asp-action="Index">
+                    <i class="bi bi-file-earmark-ruled"></i><span>Paper Patterns</span>
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "QuestionPaper" ? "active" : "")"
+                   asp-controller="QuestionPaper" asp-action="Index">
+                    <i class="bi bi-file-earmark-text"></i><span>Question Papers</span>
+                </a>
+
+                <div class="nav-section">Lookup</div>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Gender" ? "active" : "")"
+                   asp-controller="Gender" asp-action="Index">
+                    <i class="bi bi-gender-ambiguous"></i><span>Genders</span>
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Category" ? "active" : "")"
+                   asp-controller="Category" asp-action="Index">
+                    <i class="bi bi-tags"></i><span>Categories</span>
+                </a>
+            }
+
+            @* ── Faculty ─────────────────────────────────────────── *@
+            @if (User.IsInRole("Faculty"))
+            {
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Faculty" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")"
+                   asp-controller="Faculty" asp-action="Index">
+                    <i class="bi bi-journal-check"></i><span>My Assigned Subjects</span>
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Faculty" && ViewContext.RouteData.Values["action"]?.ToString() == "Profile" ? "active" : "")"
+                   asp-controller="Faculty" asp-action="Profile">
+                    <i class="bi bi-person-circle"></i><span>My Profile</span>
+                </a>
+
+                <div class="nav-section">Examination</div>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "QuestionBankHeader" ? "active" : "")"
+                   asp-controller="QuestionBankHeader" asp-action="Index">
+                    <i class="bi bi-question-circle"></i><span>My Question Banks</span>
+                </a>
+
+            }
+
+            @* ── Student ─────────────────────────────────────────── *@
+            @if (User.IsInRole("Student"))
+            {
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Student" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")"
+                   asp-controller="Student" asp-action="Index">
+                    <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Student" && ViewContext.RouteData.Values["action"]?.ToString() == "Profile" ? "active" : "")"
+                   asp-controller="Student" asp-action="Profile">
+                    <i class="bi bi-person-circle"></i><span>My Profile</span>
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Student" && ViewContext.RouteData.Values["action"]?.ToString() == "Courses" ? "active" : "")"
+                   asp-controller="Student" asp-action="Courses">
+                    <i class="bi bi-book"></i><span>Courses</span>
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Student" && ViewContext.RouteData.Values["action"]?.ToString() == "Subjects" ? "active" : "")"
+                   asp-controller="Student" asp-action="Subjects">
+                    <i class="bi bi-journal-text"></i><span>Subjects</span>
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Student" && ViewContext.RouteData.Values["action"]?.ToString() == "ChangePassword" ? "active" : "")"
+                   asp-controller="Student" asp-action="ChangePassword">
+                    <i class="bi bi-shield-lock"></i><span>Change Password</span>
+                </a>
+            }
+        </nav>
+
+        <div class="sidebar-footer">
+            <form asp-controller="Account" asp-action="Logout" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="logout-btn">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span>Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Top bar (mobile) -->
+    <header class="topbar" id="topbar">
+        <button class="topbar-menu-btn" id="mobileSidebarToggle">
+            <i class="bi bi-list"></i>
+        </button>
+        <span class="topbar-title">@(ViewData["Title"]?.ToString() ?? "SIS")</span>
+    </header>
+
+    <!-- Overlay for mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main content -->
+    <div class="main-content" id="mainContent">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-circle me-2"></i>@TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        <main>@RenderBody()</main>
+        <footer class="page-footer">
+            &copy; @DateTime.Now.Year Student Information System
+        </footer>
+    </div>
+}
+else
+{
+    @RenderBody()
+}
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+<script>
+    (function () {
+        // sidebar toggle
+        var sidebar = document.getElementById('sidebar');
+        var mainContent = document.getElementById('mainContent');
+        var sidebarToggle = document.getElementById('sidebarToggle');
+        var mobileSidebarToggle = document.getElementById('mobileSidebarToggle');
+        var sidebarOverlay = document.getElementById('sidebarOverlay');
+
+        if (sidebarToggle && sidebar) {
+            sidebarToggle.addEventListener('click', function () {
+                sidebar.classList.toggle('collapsed');
+                if (mainContent) mainContent.classList.toggle('expanded');
+            });
+        }
+
+        if (mobileSidebarToggle && sidebar) {
+            mobileSidebarToggle.addEventListener('click', function () {
+                sidebar.classList.add('mobile-show');
+                if (sidebarOverlay) sidebarOverlay.classList.add('show');
+            });
+        }
+
+        if (sidebarOverlay && sidebar) {
+            sidebarOverlay.addEventListener('click', function () {
+                sidebar.classList.remove('mobile-show');
+                sidebarOverlay.classList.remove('show');
+            });
+        }
+    })();
+</script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
