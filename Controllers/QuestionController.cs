@@ -22,7 +22,7 @@ namespace StudentInformationSys.Controllers
             _userManager = userManager;
         }
 
-        public async Task<IActionResult> Index(int questionBankId, string? difficulty, string? btLevel, string? searchTerm)
+        public async Task<IActionResult> Index(int questionBankId, string? difficulty, string? btLevel, string? searchTerm, int? syllabusUnitId)
         {
             var isFaculty = User.IsInRole("Faculty");
             var isAdmin = User.IsInRole("Admin");
@@ -59,6 +59,7 @@ namespace StudentInformationSys.Controllers
             var questions = _context.Questions
                 .Include(q => q.QuestionBank)
                 .Include(q => q.CreatedBy)
+                .Include(q => q.SyllabusUnit)
                 .Where(q => q.QuestionBankId == questionBankId)
                 .AsQueryable();
 
@@ -72,17 +73,33 @@ namespace StudentInformationSys.Controllers
                 questions = questions.Where(q => q.BTLevel == btLevel);
             }
 
-            if (!string.IsNullOrEmpty(searchTerm))
+            if (syllabusUnitId.HasValue && syllabusUnitId.Value > 0)
             {
-                questions = questions.Where(q => q.QuestionText.Contains(searchTerm) || (q.Topic != null && q.Topic.Contains(searchTerm)));
+                questions = questions.Where(q => q.SyllabusUnitId == syllabusUnitId.Value);
             }
 
-            var model = await questions.OrderByDescending(q => q.CreatedDate).ToListAsync();
+            if (!string.IsNullOrEmpty(searchTerm))
+            {
+                questions = questions.Where(q => q.QuestionText.Contains(searchTerm));
+            }
+
+            var model = await questions
+                .OrderBy(q => q.SyllabusUnit == null ? 99999 : q.SyllabusUnit.UnitNumber)
+                .ThenByDescending(q => q.CreatedDate)
+                .ToListAsync();
+
+            var unitsList = await _context.SyllabusUnits
+                .Where(u => u.SubjectId == qb.SubjectId)
+                .OrderBy(u => u.UnitNumber)
+                .Select(u => new { u.Id, Text = $"Unit {u.UnitNumber} - {u.Title}" })
+                .ToListAsync();
 
             ViewBag.QuestionBank = qb;
             ViewBag.Difficulties = new SelectList(new[] { "Easy", "Medium", "Hard" }, difficulty);
             ViewBag.BTLevels = new SelectList(new[] { "BT1", "BT2", "BT3", "BT4", "BT5", "BT6" }, btLevel);
+            ViewBag.SyllabusUnits = new SelectList(unitsList, "Id", "Text", syllabusUnitId);
             ViewBag.SearchTerm = searchTerm;
+            ViewBag.SyllabusUnitId = syllabusUnitId;
 
             return View(model);
         }
@@ -97,6 +114,7 @@ namespace StudentInformationSys.Controllers
                 return RedirectToAction("Index", "QuestionBankHeader");
             }
 
+            await PopulateSyllabusUnitsAsync(questionBankId);
             return View(new QuestionVM { QuestionBankId = questionBankId });
         }
 
@@ -111,17 +129,41 @@ namespace StudentInformationSys.Controllers
                 return RedirectToAction("Index", "QuestionBankHeader");
             }
 
+            var qb = await _context.QuestionBankHeaders.FirstOrDefaultAsync(q => q.QuestionBankId == model.QuestionBankId);
+            if (qb != null)
+            {
+                var hasActiveUnits = await _context.SyllabusUnits.AnyAsync(u => u.SubjectId == qb.SubjectId && u.IsActive);
+                if (hasActiveUnits)
+                {
+                    if (!model.SyllabusUnitId.HasValue || model.SyllabusUnitId == 0)
+                    {
+                        ModelState.AddModelError(nameof(model.SyllabusUnitId), "Please select a Syllabus Unit.");
+                    }
+                    else
+                    {
+                        var isValid = await _context.SyllabusUnits
+                            .AnyAsync(u => u.Id == model.SyllabusUnitId.Value && u.SubjectId == qb.SubjectId && u.IsActive);
+                        if (!isValid)
+                        {
+                            ModelState.AddModelError(nameof(model.SyllabusUnitId), "Selected unit is invalid.");
+                        }
+                    }
+                }
+            }
+
             if (!ModelState.IsValid)
             {
+                await PopulateSyllabusUnitsAsync(model.QuestionBankId, model.SyllabusUnitId);
                 return View(model);
             }
+
+            var diagramPath = await SaveDiagramFileAsync(model.DiagramFile);
 
             var question = new Question
             {
                 QuestionBankId = model.QuestionBankId,
                 QuestionType = model.QuestionType,
-                Unit = model.Unit,
-                Topic = model.Topic,
+                SyllabusUnitId = model.SyllabusUnitId,
                 BTLevel = model.BTLevel,
                 Difficulty = model.Difficulty,
                 QuestionText = model.QuestionText,
@@ -130,6 +172,7 @@ namespace StudentInformationSys.Controllers
                 Option3 = model.Option3,
                 Option4 = model.Option4,
                 CorrectOption = model.CorrectOption,
+                DiagramPath = diagramPath,
                 CreatedById = _userManager.GetUserId(User),
                 CreatedDate = DateTime.Now,
                 ModifiedDate = DateTime.Now,
@@ -155,13 +198,14 @@ namespace StudentInformationSys.Controllers
                 return RedirectToAction("Index", "QuestionBankHeader");
             }
 
+            await PopulateSyllabusUnitsAsync(question.QuestionBankId, question.SyllabusUnitId);
             return View(new QuestionVM
             {
                 QuestionId = question.QuestionId,
                 QuestionBankId = question.QuestionBankId,
                 QuestionType = question.QuestionType,
                 Unit = question.Unit,
-                Topic = question.Topic,
+                SyllabusUnitId = question.SyllabusUnitId,
                 BTLevel = question.BTLevel,
                 Difficulty = question.Difficulty,
                 QuestionText = question.QuestionText,
@@ -169,7 +213,8 @@ namespace StudentInformationSys.Controllers
                 Option2 = question.Option2,
                 Option3 = question.Option3,
                 Option4 = question.Option4,
-                CorrectOption = question.CorrectOption
+                CorrectOption = question.CorrectOption,
+                DiagramPath = question.DiagramPath
             });
         }
 
@@ -189,14 +234,62 @@ namespace StudentInformationSys.Controllers
                 return RedirectToAction("Index", "QuestionBankHeader");
             }
 
+            var qb = await _context.QuestionBankHeaders.FirstOrDefaultAsync(q => q.QuestionBankId == question.QuestionBankId);
+            if (qb != null)
+            {
+                var hasActiveUnits = await _context.SyllabusUnits.AnyAsync(u => u.SubjectId == qb.SubjectId && u.IsActive);
+                if (hasActiveUnits)
+                {
+                    if (!model.SyllabusUnitId.HasValue || model.SyllabusUnitId == 0)
+                    {
+                        ModelState.AddModelError(nameof(model.SyllabusUnitId), "Please select a Syllabus Unit.");
+                    }
+                    else
+                    {
+                        var isValid = await _context.SyllabusUnits
+                            .AnyAsync(u => u.Id == model.SyllabusUnitId.Value && u.SubjectId == qb.SubjectId && u.IsActive);
+                        if (!isValid)
+                        {
+                            ModelState.AddModelError(nameof(model.SyllabusUnitId), "Selected unit is invalid.");
+                        }
+                    }
+                }
+            }
+
             if (!ModelState.IsValid)
             {
+                await PopulateSyllabusUnitsAsync(question.QuestionBankId, model.SyllabusUnitId);
                 return View(model);
             }
 
+            if (model.RemoveDiagram)
+            {
+                if (!string.IsNullOrEmpty(question.DiagramPath))
+                {
+                    var oldFilePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", question.DiagramPath.TrimStart('/'));
+                    if (System.IO.File.Exists(oldFilePath))
+                    {
+                        try { System.IO.File.Delete(oldFilePath); } catch {}
+                    }
+                }
+                question.DiagramPath = null;
+            }
+            else if (model.DiagramFile != null)
+            {
+                if (!string.IsNullOrEmpty(question.DiagramPath))
+                {
+                    var oldFilePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", question.DiagramPath.TrimStart('/'));
+                    if (System.IO.File.Exists(oldFilePath))
+                    {
+                        try { System.IO.File.Delete(oldFilePath); } catch {}
+                    }
+                }
+                var newPath = await SaveDiagramFileAsync(model.DiagramFile);
+                question.DiagramPath = newPath;
+            }
+
             question.QuestionType = model.QuestionType;
-            question.Unit = model.Unit;
-            question.Topic = model.Topic;
+            question.SyllabusUnitId = model.SyllabusUnitId;
             question.BTLevel = model.BTLevel;
             question.Difficulty = model.Difficulty;
             question.QuestionText = model.QuestionText;
@@ -265,6 +358,7 @@ namespace StudentInformationSys.Controllers
                 .Include(q => q.Subject)
                 .FirstOrDefaultAsync(q => q.QuestionBankId == questionBankId);
 
+            await PopulateSyllabusUnitsAsync(questionBankId);
             ViewBag.QuestionBank = qb;
             ViewBag.Difficulties = new[] { "Easy", "Medium", "Hard" };
             ViewBag.BTLevels = new[] { "BT1", "BT2", "BT3", "BT4", "BT5", "BT6" };
@@ -291,6 +385,8 @@ namespace StudentInformationSys.Controllers
             var qb = await _context.QuestionBankHeaders
                 .Include(q => q.Subject)
                 .FirstOrDefaultAsync(q => q.QuestionBankId == model.QuestionBankId);
+            
+            await PopulateSyllabusUnitsAsync(model.QuestionBankId);
             ViewBag.QuestionBank = qb;
             ViewBag.Difficulties = new[] { "Easy", "Medium", "Hard" };
             ViewBag.BTLevels = new[] { "BT1", "BT2", "BT3", "BT4", "BT5", "BT6" };
@@ -310,6 +406,8 @@ namespace StudentInformationSys.Controllers
                 .Select(q => q.QuestionText.Trim().ToLower())
                 .ToListAsync();
 
+            var hasActiveUnits = await _context.SyllabusUnits.AnyAsync(u => u.SubjectId == qb.SubjectId && u.IsActive);
+
             for (int i = 0; i < model.Questions.Count; i++)
             {
                 var q = model.Questions[i];
@@ -325,6 +423,25 @@ namespace StudentInformationSys.Controllers
                     ModelState.AddModelError($"Questions[{i}].QuestionText", "This question already exists in the Question Bank.");
                     duplicateCount++;
                     continue;
+                }
+
+                if (hasActiveUnits)
+                {
+                    if (!q.SyllabusUnitId.HasValue || q.SyllabusUnitId == 0)
+                    {
+                        ModelState.AddModelError($"Questions[{i}].SyllabusUnitId", "Syllabus unit selection is required.");
+                        continue;
+                    }
+                    else
+                    {
+                        var isValid = await _context.SyllabusUnits
+                            .AnyAsync(u => u.Id == q.SyllabusUnitId.Value && u.SubjectId == qb.SubjectId && u.IsActive);
+                        if (!isValid)
+                        {
+                            ModelState.AddModelError($"Questions[{i}].SyllabusUnitId", "Selected unit is invalid.");
+                            continue;
+                        }
+                    }
                 }
 
                 if (q.QuestionType == "MCQ")
@@ -350,12 +467,12 @@ namespace StudentInformationSys.Controllers
 
             foreach (var q in model.Questions)
             {
+                var diagramPath = await SaveDiagramFileAsync(q.DiagramFile);
                 var question = new Question
                 {
                     QuestionBankId = model.QuestionBankId,
                     QuestionType = q.QuestionType,
-                    Unit = q.Unit,
-                    Topic = q.Topic,
+                    SyllabusUnitId = q.SyllabusUnitId,
                     BTLevel = q.BTLevel,
                     Difficulty = q.Difficulty,
                     QuestionText = q.QuestionText,
@@ -364,6 +481,7 @@ namespace StudentInformationSys.Controllers
                     Option3 = q.QuestionType == "MCQ" ? q.Option3 : null,
                     Option4 = q.QuestionType == "MCQ" ? q.Option4 : null,
                     CorrectOption = q.QuestionType == "MCQ" ? q.CorrectOption : null,
+                    DiagramPath = diagramPath,
                     CreatedById = userId,
                     CreatedDate = DateTime.Now,
                     ModifiedDate = DateTime.Now,
@@ -545,6 +663,45 @@ namespace StudentInformationSys.Controllers
             }
 
             return (faculty, null);
+        }
+
+        private async Task PopulateSyllabusUnitsAsync(int questionBankId, int? selectedUnitId = null)
+        {
+            var qb = await _context.QuestionBankHeaders.FirstOrDefaultAsync(q => q.QuestionBankId == questionBankId);
+            if (qb != null)
+            {
+                var units = await _context.SyllabusUnits
+                    .Where(u => u.SubjectId == qb.SubjectId && u.IsActive)
+                    .OrderBy(u => u.UnitNumber)
+                    .Select(u => new { u.Id, Text = $"Unit {u.UnitNumber} - {u.Title}" })
+                    .ToListAsync();
+                ViewBag.SyllabusUnits = new SelectList(units, "Id", "Text", selectedUnitId);
+            }
+            else
+            {
+                ViewBag.SyllabusUnits = new SelectList(new List<object>(), "Id", "Text");
+            }
+        }
+
+        private async Task<string?> SaveDiagramFileAsync(IFormFile? file)
+        {
+            if (file == null || file.Length == 0) return null;
+
+            var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "diagrams");
+            if (!Directory.Exists(uploadsFolder))
+            {
+                Directory.CreateDirectory(uploadsFolder);
+            }
+
+            var uniqueFileName = Guid.NewGuid().ToString() + "_" + Path.GetFileName(file.FileName);
+            var filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+            using (var fileStream = new FileStream(filePath, FileMode.Create))
+            {
+                await file.CopyToAsync(fileStream);
+            }
+
+            return "/uploads/diagrams/" + uniqueFileName;
         }
     }
 }

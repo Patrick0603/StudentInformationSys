@@ -1,0 +1,548 @@
+=== QUESTIONS ===
+Unit 1: Introduction to DBMS & Relational Model
+Q1. [MCQ] | BT1 - Remember | Difficulty: Easy
+Which of the following is a DBMS software?
+(A) MS Word
+(B) MySQL
+(C) Adobe Photoshop
+(D) MS PowerPoint
+Q2. [MCQ] | BT1 - Remember | Difficulty: Easy
+The property of a DBMS that ensures no unauthorized access to data is called:
+(A) Integrity
+(B) Security
+(C) Consistency
+(D) Concurrency
+Q3. [Text] | BT1 - Remember | Difficulty: Easy
+Define a Database Management System (DBMS).
+Q4. [MCQ] | BT2 - Understand | Difficulty: Easy
+In the three-schema architecture, the level that describes how data is physically stored is:
+(A) External
+(B) Conceptual
+(C) Internal
+(D) View
+Q5. [Text] | BT2 - Understand | Difficulty: Medium
+Explain the difference between physical data independence and logical data independence.
+Q6. [MCQ] | BT1 - Remember | Difficulty: Medium
+Which key uniquely identifies a record in a table?
+(A) Foreign key
+(B) Candidate key
+(C) Primary key
+(D) Composite key
+Q7. [Text] | BT2 - Understand | Difficulty: Medium
+Differentiate between a candidate key and a primary key with an example.
+Q8. [MCQ] | BT2 - Understand | Difficulty: Medium
+A relationship in which one entity instance is associated with many instances of another entity is called:
+(A) One-to-One
+(B) One-to-Many
+(C) Many-to-Many
+(D) Self-relationship
+Q9. [Text] | BT3 - Apply | Difficulty: Medium
+Describe the ER model you would use for a 'Student enrolls in Course' scenario. Identify the entities,
+attributes, and relationship type.
+Q10. [MCQ] | BT3 - Apply | Difficulty: Medium
+In relational algebra, which operator is used to select rows satisfying a given condition?
+(A) Projection (pi)
+(B) Selection (sigma)
+(C) Union
+(D) Join
+Q11. [Text] | BT3 - Apply | Difficulty: Hard
+Convert the following scenario into a relational schema: a Department has many Employees, and each
+Employee works in exactly one Department. Write the relational schema with appropriate keys.
+Q12. [MCQ] | BT2 - Understand | Difficulty: Hard
+Which relational algebra operation combines tuples from two relations based on a common attribute?
+(A) Union
+(B) Intersection
+(C) Join
+(D) Set Difference
+Q13. [Text] | BT4 - Analyze | Difficulty: Hard
+Analyze the difference between weak entity sets and strong entity sets. Why does a weak entity set
+require a partial key and an identifying relationship?
+Q14. [MCQ] | BT1 - Remember | Difficulty: Easy
+A foreign key is used to:
+(A) Uniquely identify a record
+(B) Establish a link between two tables
+(C) Sort records
+(D) Index a table
+Q15. [Text] | BT4 - Analyze | Difficulty: Hard
+Compare the Hierarchical, Network, and Relational data models in terms of data representation and
+flexibility.
+Q16. [MCQ] | BT4 - Analyze | Difficulty: Medium
+Which of the following is NOT a component of an ER diagram?
+(A) Entity
+(B) Attribute
+(C) Relationship
+(D) Index
+Q17. [Text] | BT5 - Evaluate | Difficulty: Hard
+Evaluate the advantages of using a DBMS over a traditional file processing system, and justify which
+advantage is most critical for a banking application.
+Q18. [MCQ] | BT3 - Apply | Difficulty: Medium
+If relation R(A,B,C) and relation S(C,D) are joined using natural join, the join is performed on:
+(A) A
+(B) B
+(C) C
+(D) D
+Q19. [Text] | BT3 - Apply | Difficulty: Medium
+Given STUDENT(RollNo, Name, Dept, Marks), write the relational algebra expression to retrieve names
+of students in the 'CSE' department with Marks greater than 80.
+Q20. [MCQ] | BT2 - Understand | Difficulty: Easy
+Which of these is an example of a composite attribute?
+(A) Age
+(B) Full Name (First, Middle, Last)
+(C) Roll Number
+(D) Gender
+Q21. [Text] | BT6 - Create | Difficulty: Hard
+Design an ER diagram (describe entities, attributes, relationships, and cardinalities) for a Library
+Management System that tracks Books, Members, and Issue records.
+Q22. [MCQ] | BT1 - Remember | Difficulty: Easy
+DDL stands for:
+(A) Data Definition Language
+(B) Data Development Language
+(C) Database Design Language
+(D) Data Deletion Language
+Q23. [Text] | BT5 - Evaluate | Difficulty: Medium
+Justify why data redundancy is considered harmful in a database system, using an example of an
+update anomaly.
+Q24. [MCQ] | BT4 - Analyze | Difficulty: Medium
+Which of the following best describes an attribute that can take multiple values for a single entity?
+(A) Derived attribute
+(B) Multivalued attribute
+(C) Composite attribute
+(D) Simple attribute
+Q25. [Text] | BT6 - Create | Difficulty: Hard
+Create a relational schema (with primary and foreign keys) for a Hospital Management System involving
+Patient, Doctor, and Appointment entities.
+
+Unit 2: SQL and Normalization
+Q26. [MCQ] | BT1 - Remember | Difficulty: Easy
+Which SQL command is used to remove a table structure along with its data?
+(A) DELETE
+(B) DROP
+(C) TRUNCATE
+(D) REMOVE
+Q27. [MCQ] | BT1 - Remember | Difficulty: Easy
+Which clause is used to filter groups after GROUP BY?
+(A) WHERE
+(B) HAVING
+(C) ORDER BY
+(D) FILTER
+Q28. [Text] | BT1 - Remember | Difficulty: Easy
+List the four categories of SQL commands (DDL, DML, DCL, TCL) with one example each.
+Q29. [MCQ] | BT2 - Understand | Difficulty: Easy
+Which SQL keyword is used to remove duplicate rows from a result set?
+(A) UNIQUE
+(B) DISTINCT
+(C) DIFFERENT
+(D) ONLY
+Q30. [Text] | BT2 - Understand | Difficulty: Medium
+Explain the difference between DELETE, TRUNCATE, and DROP commands in SQL.
+Q31. [MCQ] | BT3 - Apply | Difficulty: Medium
+Given EMP(EmpID, Name, DeptID) and DEPT(DeptID, DeptName), which JOIN returns all employees
+with department name, including employees with no department?
+(A) INNER JOIN
+(B) LEFT OUTER JOIN
+(C) RIGHT OUTER JOIN
+(D) CROSS JOIN
+Q32. [Text] | BT3 - Apply | Difficulty: Medium
+Write an SQL query to find the second highest salary from an EMPLOYEE(EmpID, Name, Salary) table.
+Q33. [MCQ] | BT2 - Understand | Difficulty: Medium
+A relation is in 1NF if:
+(A) It has a composite key
+(B) All attributes contain atomic values
+(C) It has no transitive dependency
+(D) It has no partial dependency
+Q34. [Text] | BT3 - Apply | Difficulty: Medium
+Write an SQL query to display department-wise average salary from EMPLOYEE(EmpID, Name,
+DeptID, Salary), showing only departments with average salary above 50000.
+Q35. [MCQ] | BT2 - Understand | Difficulty: Medium
+A relation is in 2NF if it is in 1NF and:
+(A) has no multivalued attributes
+(B) has no partial dependency on the primary key
+(C) has no transitive dependency
+(D) has a candidate key
+Q36. [Text] | BT4 - Analyze | Difficulty: Hard
+Given relation R(A, B, C, D) with functional dependencies A->B, B->C, C->D, determine the highest
+normal form R satisfies and justify your answer.
+Q37. [MCQ] | BT2 - Understand | Difficulty: Medium
+A relation is in 3NF if it is in 2NF and:
+(A) has no partial dependency
+(B) has no non-prime attribute transitively dependent on the primary key
+(C) has atomic values only
+(D) has a foreign key
+Q38. [Text] | BT4 - Analyze | Difficulty: Hard
+Given relation STUDENT_COURSE(StudentID, CourseID, StudentName, CourseName, Instructor),
+identify the anomalies present and normalize it up to 3NF.
+Q39. [MCQ] | BT1 - Remember | Difficulty: Easy
+Which SQL statement is used to add a new column to an existing table?
+(A) MODIFY TABLE
+(B) ALTER TABLE
+(C) UPDATE TABLE
+(D) CHANGE TABLE
+Q40. [Text] | BT5 - Evaluate | Difficulty: Hard
+Evaluate whether BCNF is always achievable without sacrificing dependency preservation. Support
+your answer with reasoning.
+Q41. [MCQ] | BT4 - Analyze | Difficulty: Hard
+BCNF differs from 3NF in that BCNF requires:
+(A) every determinant to be a candidate key
+(B) every attribute to be atomic
+(C) no multivalued dependency
+(D) no null values
+Q42. [Text] | BT3 - Apply | Difficulty: Medium
+Write SQL to create a VIEW showing only employees earning more than 60000 from the EMPLOYEE
+table, and explain one benefit of using views.
+Q43. [MCQ] | BT1 - Remember | Difficulty: Easy
+Which SQL clause is used to sort the result set?
+(A) GROUP BY
+(B) ORDER BY
+(C) SORT BY
+(D) ARRANGE BY
+Q44. [Text] | BT6 - Create | Difficulty: Hard
+Design a normalized (3NF) database schema for an Online Bookstore involving Customers, Orders,
+Books, and Order Details. List each table with its attributes and keys.
+Q45. [MCQ] | BT3 - Apply | Difficulty: Medium
+Which SQL aggregate function returns the number of rows in a result set?
+(A) SUM()
+(B) COUNT()
+(C) TOTAL()
+(D) NUMBER()
+Q46. [Text] | BT2 - Understand | Difficulty: Easy
+Explain the purpose of a subquery in SQL with a simple example.
+Q47. [MCQ] | BT5 - Evaluate | Difficulty: Hard
+Decomposition of a relation is lossless if:
+(A) the join of decomposed relations produces extra tuples
+(B) the natural join of decomposed relations reconstructs the original relation exactly
+(C) all functional dependencies are lost
+(D) none of the above
+Q48. [Text] | BT5 - Evaluate | Difficulty: Medium
+Justify why denormalization might sometimes be preferred over a fully normalized schema in real-world
+applications.
+Q49. [MCQ] | BT1 - Remember | Difficulty: Easy
+Which SQL command is used to grant access privileges to a user?
+(A) GRANT
+(B) ALLOW
+(C) PERMIT
+(D) ACCESS
+Q50. [Text] | BT4 - Analyze | Difficulty: Medium
+Given functional dependency set FD = {A->BC, C->D} on relation R(A,B,C,D), find the candidate key(s)
+of R and justify.
+
+Unit 3: Transaction Management & Concurrency Control
+Q51. [MCQ] | BT1 - Remember | Difficulty: Easy
+The ACID properties of a transaction stand for:
+(A) Atomicity, Consistency, Isolation, Durability
+(B) Accuracy, Consistency, Integrity, Durability
+(C) Atomicity, Concurrency, Isolation, Durability
+(D) Availability, Consistency, Isolation, Durability
+Q52. [Text] | BT1 - Remember | Difficulty: Easy
+Define a transaction in DBMS and list its states.
+Q53. [MCQ] | BT1 - Remember | Difficulty: Easy
+Which property ensures that once a transaction is committed, its changes are permanent?
+(A) Atomicity
+(B) Consistency
+(C) Isolation
+(D) Durability
+Q54. [MCQ] | BT2 - Understand | Difficulty: Medium
+A schedule is called serializable if:
+(A) transactions execute one after another
+(B) it produces the same result as some serial execution
+(C) it uses only one lock
+(D) it has no read operations
+Q55. [Text] | BT2 - Understand | Difficulty: Medium
+Explain the Lost Update problem in concurrent transactions with an example.
+Q56. [MCQ] | BT2 - Understand | Difficulty: Medium
+The problem where a transaction reads a value written by an uncommitted transaction is called:
+(A) Lost update
+(B) Dirty read
+(C) Unrepeatable read
+(D) Phantom read
+Q57. [Text] | BT3 - Apply | Difficulty: Medium
+Illustrate, with a schedule of T1 and T2 on the same data item, how a dirty read problem occurs.
+Q58. [MCQ] | BT3 - Apply | Difficulty: Medium
+In Two-Phase Locking (2PL), a transaction cannot acquire new locks after it:
+(A) starts
+(B) releases its first lock
+(C) commits
+(D) reads any data
+Q59. [Text] | BT3 - Apply | Difficulty: Hard
+Explain, with a suitable example, how the Two-Phase Locking protocol ensures serializability.
+Q60. [MCQ] | BT2 - Understand | Difficulty: Medium
+Which of the following is NOT a technique for concurrency control?
+(A) Lock-based protocol
+(B) Timestamp-based protocol
+(C) Validation-based protocol
+(D) Normalization
+Q61. [Text] | BT4 - Analyze | Difficulty: Hard
+Analyze the necessary conditions for a deadlock to occur in a database system.
+Q62. [MCQ] | BT4 - Analyze | Difficulty: Medium
+Which deadlock handling approach allows deadlocks to occur and then resolves them?
+(A) Deadlock prevention
+(B) Deadlock avoidance
+(C) Deadlock detection and recovery
+(D) Deadlock elimination
+Q63. [Text] | BT4 - Analyze | Difficulty: Hard
+Compare deadlock prevention and deadlock detection strategies, discussing their trade-offs.
+Q64. [MCQ] | BT1 - Remember | Difficulty: Easy
+In timestamp-based concurrency control, conflicts are resolved based on:
+(A) Lock priority
+(B) Transaction timestamps
+(C) Data size
+(D) Query length
+Q65. [Text] | BT5 - Evaluate | Difficulty: Hard
+Evaluate the effectiveness of the Wait-Die and Wound-Wait schemes in preventing deadlocks.
+Q66. [MCQ] | BT2 - Understand | Difficulty: Easy
+The log-based recovery technique in which updates are written to the log before being applied to the
+database is called:
+(A) Shadow paging
+(B) Write-Ahead Logging (WAL)
+(C) Checkpointing
+(D) Two-phase commit
+Q67. [Text] | BT3 - Apply | Difficulty: Medium
+Explain the role of checkpoints in database recovery and how they reduce recovery time after a system
+crash.
+Q68. [MCQ] | BT3 - Apply | Difficulty: Hard
+In the shadow paging recovery technique, recovery after a crash is achieved by:
+(A) replaying the log
+(B) discarding the current page table and reverting to the shadow page table
+(C) undoing all transactions
+(D) redoing all transactions
+Q69. [Text] | BT6 - Create | Difficulty: Hard
+Design a recovery protocol (describe the steps) using Write-Ahead Logging for a banking system to
+ensure durability after a system crash mid-transaction.
+Q70. [MCQ] | BT1 - Remember | Difficulty: Easy
+Which of the following is a symptom of a non-serializable schedule?
+(A) Consistent final state
+(B) Interleaved conflicting operations causing incorrect results
+(C) Sequential execution
+(D) Deadlock-free execution
+Q71. [Text] | BT2 - Understand | Difficulty: Medium
+Differentiate between conflict serializability and view serializability.
+Q72. [MCQ] | BT5 - Evaluate | Difficulty: Hard
+Which statement about strict two-phase locking is TRUE?
+(A) It allows cascading rollback
+(B) It releases locks immediately after use
+(C) It holds all exclusive locks until commit/abort, preventing cascading rollback
+(D) It does not use locks at all
+Q73. [Text] | BT5 - Evaluate | Difficulty: Medium
+Justify why isolation levels lower than 'Serializable' (e.g., Read Committed) are often used in practice
+despite the risk of anomalies.
+Q74. [MCQ] | BT1 - Remember | Difficulty: Easy
+The phenomenon where a transaction gets a different set of rows on re-executing the same query due
+to another transaction inserting rows is called:
+(A) Dirty read
+(B) Phantom read
+(C) Lost update
+(D) Deadlock
+Q75. [Text] | BT4 - Analyze | Difficulty: Medium
+Given T1: Read(A), Write(A), Read(B), Write(B) and T2: Read(B), Write(B), Read(A), Write(A)
+executing concurrently, construct a schedule that is non-serializable and explain why.
+
+Unit 4: Storage, Indexing & Advanced Topics
+Q76. [MCQ] | BT1 - Remember | Difficulty: Easy
+Which file organization stores records in the order of a search key?
+(A) Heap file
+(B) Sequential file
+(C) Hash file
+(D) Clustered file
+Q77. [Text] | BT1 - Remember | Difficulty: Easy
+Define indexing in DBMS and state its purpose.
+Q78. [MCQ] | BT1 - Remember | Difficulty: Easy
+A primary index is created on:
+(A) Any non-key attribute
+(B) The primary key of a sorted file
+(C) A foreign key only
+(D) A non-sorted attribute
+Q79. [MCQ] | BT2 - Understand | Difficulty: Medium
+Which index structure allows efficient range queries due to its balanced, sorted leaf-node linked-list
+structure?
+(A) Hash index
+(B) B+ Tree index
+(C) Bitmap index
+(D) Bloom filter
+Q80. [Text] | BT2 - Understand | Difficulty: Medium
+Explain the difference between a primary index and a secondary index with examples.
+Q81. [MCQ] | BT2 - Understand | Difficulty: Medium
+In a B+ Tree, actual data records (or pointers to them) are stored in:
+(A) Internal nodes only
+(B) Leaf nodes only
+(C) Root node only
+(D) All nodes equally
+Q82. [Text] | BT3 - Apply | Difficulty: Medium
+Describe the process of searching for a key value in a B+ Tree index, using an example tree of order 3.
+Q83. [MCQ] | BT3 - Apply | Difficulty: Medium
+A clustering index is used when:
+(A) The data file is physically sorted on a non-key attribute used for indexing
+(B) Data is stored randomly
+(C) There is no search key
+(D) The table has no primary key
+Q84. [Text] | BT4 - Analyze | Difficulty: Hard
+Compare B-Tree and B+ Tree in terms of structure and search efficiency for range queries.
+Q85. [MCQ] | BT1 - Remember | Difficulty: Easy
+Which of the following is a NoSQL database type?
+(A) Relational
+(B) Document-based
+(C) Hierarchical
+(D) Network
+Q86. [Text] | BT2 - Understand | Difficulty: Medium
+List and briefly explain the four major types of NoSQL databases.
+Q87. [MCQ] | BT2 - Understand | Difficulty: Medium
+MongoDB is an example of which type of NoSQL database?
+(A) Key-Value store
+(B) Document store
+(C) Column-family store
+(D) Graph store
+Q88. [Text] | BT4 - Analyze | Difficulty: Hard
+Analyze why NoSQL databases are often preferred over relational databases for handling large-scale,
+unstructured Big Data.
+Q89. [MCQ] | BT2 - Understand | Difficulty: Easy
+In a distributed database, data is:
+(A) Stored on a single centralized server only
+(B) Stored across multiple physical locations, appearing as a single logical database
+(C) Never replicated
+(D) Always duplicated at every node
+Q90. [Text] | BT3 - Apply | Difficulty: Medium
+Explain data fragmentation in distributed databases and differentiate between horizontal and vertical
+fragmentation.
+Q91. [MCQ] | BT3 - Apply | Difficulty: Medium
+Which advantage of distributed databases refers to the system continuing to function even if one site
+fails?
+(A) Scalability
+(B) Reliability/Availability
+(C) Normalization
+(D) Data redundancy elimination
+Q92. [Text] | BT5 - Evaluate | Difficulty: Hard
+Evaluate the trade-offs a distributed database system must make according to the CAP theorem.
+Q93. [MCQ] | BT1 - Remember | Difficulty: Easy
+SQL Injection is a type of:
+(A) Hardware failure
+(B) Security attack that exploits unsanitized SQL input
+(C) Indexing technique
+(D) Normalization error
+Q94. [Text] | BT3 - Apply | Difficulty: Medium
+Describe two techniques to prevent SQL Injection attacks in a database-driven application.
+Q95. [MCQ] | BT2 - Understand | Difficulty: Medium
+Which database security mechanism verifies the identity of a user before granting access?
+(A) Authorization
+(B) Authentication
+(C) Encryption
+(D) Indexing
+Q96. [Text] | BT2 - Understand | Difficulty: Medium
+Differentiate between authentication and authorization in the context of database security.
+Q97. [MCQ] | BT4 - Analyze | Difficulty: Hard
+A bitmap index is most efficient for columns with:
+(A) High cardinality (many distinct values)
+(B) Low cardinality (few distinct values)
+(C) Continuous numeric ranges
+(D) Unique primary keys only
+Q98. [Text] | BT6 - Create | Difficulty: Hard
+Design an indexing strategy (specify index types and columns) for a large e-commerce ORDERS table
+frequently queried by CustomerID (exact match) and OrderDate (range queries).
+Q99. [MCQ] | BT5 - Evaluate | Difficulty: Medium
+Which of the following is a key benefit of using hashing for file organization?
+(A) Efficient range queries
+(B) Very fast direct/exact-match retrieval
+(C) Sorted data
+(D) Reduced storage always
+Q100. [Text] | BT6 - Create | Difficulty: Hard
+Propose a high-level architecture (describe components) for a distributed database system for a
+multinational retail chain, addressing data fragmentation, replication, and fault tolerance.
+
+=== ANSWER KEY ===
+Q1. Correct answer: (B) MySQL
+Q2. Correct answer: (B) Security
+Q3. Key points: Software that enables creation, storage, retrieval, and management of data in a database, providing an interface between users/applications and the data.
+Q4. Correct answer: (C) Internal
+Q5. Key points: Physical data independence: ability to change storage/physical schema without affecting conceptual schema. Logical data independence: ability to change conceptual schema without affecting external schemas/applications.
+Q6. Correct answer: (C) Primary key
+Q7. Key points: Candidate keys are all attribute sets capable of uniquely identifying a tuple; the primary key is the one candidate key chosen by the designer. E.g., in STUDENT(RollNo, Email), both are candidate keys; RollNo may be chosen as the primary key.
+Q8. Correct answer: (B) One-to-Many
+Q9. Key points: Entities: STUDENT(RollNo, Name), COURSE(CourseID, Title). Relationship: ENROLLS (many-to-many), possibly with descriptive attribute Grade.
+Q10. Correct answer: (B) Selection (sigma)
+Q11. Key points: DEPARTMENT(DeptID PK, DeptName). EMPLOYEE(EmpID PK, Name, DeptID FK references DEPARTMENT).
+Q12. Correct answer: (C) Join
+Q13. Key points: A weak entity has no full primary key of its own and depends on a strong (owner) entity for identification; its partial key combined with the owner's key forms a full identifier, linked via the identifying relationship.
+Q14. Correct answer: (B) Establish a link between two tables
+Q15. Key points: Hierarchical: tree structure, rigid one-to-many links; Network: graph structure, supports many-to-many but complex navigation; Relational: table-based, flexible, set-based query languages, easiest to reorganize.
+Q16. Correct answer: (D) Index
+Q17. Key points: Advantages: reduced redundancy, data integrity, concurrent access control, security, backup/recovery. For banking, concurrency control and recovery/integrity are most critical to guarantee correct, durable transactions.
+Q18. Correct answer: (C) C
+Q19. Key points: pi_Name (sigma_(Dept='CSE' AND Marks>80) (STUDENT))
+Q20. Correct answer: (B) Full Name (First, Middle, Last)
+Q21. Key points: Entities: BOOK(ISBN, Title, Author), MEMBER(MemberID, Name); Relationship ISSUES (many-to-many between BOOK and MEMBER) with attributes IssueDate, DueDate, ReturnDate.
+Q22. Correct answer: (A) Data Definition Language
+Q23. Key points: Redundant data must be updated in multiple places; missing even one causes inconsistency (update anomaly), e.g., a customer's address stored in every order row leads to mismatched addresses if only some rows are updated.
+Q24. Correct answer: (B) Multivalued attribute
+Q25. Key points: PATIENT(PatientID PK, Name, Age). DOCTOR(DoctorID PK, Name, Specialization). APPOINTMENT(ApptID PK, PatientID FK, DoctorID FK, Date, Time).
+Q26. Correct answer: (B) DROP
+Q27. Correct answer: (B) HAVING
+Q28. Key points: DDL: CREATE; DML: INSERT/UPDATE/DELETE/SELECT; DCL: GRANT/REVOKE; TCL: COMMIT/ROLLBACK.
+Q29. Correct answer: (B) DISTINCT
+Q30. Key points: DELETE removes rows (can be rolled back, conditional, DML); TRUNCATE removes all rows quickly (DDL, resets storage, minimal logging); DROP removes the entire table structure and data permanently.
+Q31. Correct answer: (B) LEFT OUTER JOIN
+Q32. Key points: SELECT MAX(Salary) FROM EMPLOYEE WHERE Salary < (SELECT MAX(Salary) FROM EMPLOYEE);
+Q33. Correct answer: (B) All attributes contain atomic values
+Q34. Key points: SELECT DeptID, AVG(Salary) FROM EMPLOYEE GROUP BY DeptID HAVING AVG(Salary) > 50000;
+Q35. Correct answer: (B) has no partial dependency on the primary key
+Q36. Key points: R is in 1NF/2NF but not 3NF, because B->C and C->D create transitive dependencies of non-prime attributes on the key A (A->B->C->D).
+Q37. Correct answer: (B) has no non-prime attribute transitively dependent on the primary key
+Q38. Key points: Anomalies: redundancy of StudentName/CourseName/Instructor causing update/insertion/deletion anomalies. Decompose into STUDENT(StudentID, StudentName), COURSE(CourseID, CourseName, Instructor), ENROLL(StudentID, CourseID).
+Q39. Correct answer: (B) ALTER TABLE
+Q40. Key points: No; some relations cannot be decomposed into BCNF while preserving all functional dependencies. In such cases 3NF is used as a practical compromise since it guarantees dependency preservation.
+Q41. Correct answer: (A) every determinant to be a candidate key
+Q42. Key points: CREATE VIEW HighEarners AS SELECT * FROM EMPLOYEE WHERE Salary > 60000; Benefit: simplifies queries and restricts data access without exposing the base table.
+Q43. Correct answer: (B) ORDER BY
+Q44. Key points: CUSTOMER(CustID PK, Name, Email). BOOK(BookID PK, Title, Price). ORDERS(OrderID PK, CustID FK, OrderDate). ORDER_DETAILS(OrderID FK, BookID FK, Quantity) with composite PK(OrderID,BookID).
+Q45. Correct answer: (B) COUNT()
+Q46. Key points: A subquery is a query nested inside another query, used to compute intermediate results, e.g., SELECT Name FROM STUDENT WHERE Marks > (SELECT AVG(Marks) FROM STUDENT);
+Q47. Correct answer: (B) the natural join of decomposed relations reconstructs the original relation exactly
+Q48. Key points: Denormalization reduces the number of joins needed for read-heavy workloads, improving query performance at the cost of some redundancy and update complexity, useful in reporting/analytics systems.
+Q49. Correct answer: (A) GRANT
+Q50. Key points: A+ = {A,B,C,D} so A alone determines all attributes; A is the candidate key (minimal, since no proper subset applies as A is singleton).
+Q51. Correct answer: (A) Atomicity, Consistency, Isolation, Durability
+Q52. Key points: A transaction is a logical unit of work comprising one or more operations. States: Active, Partially Committed, Committed, Failed, Aborted.
+Q53. Correct answer: (D) Durability
+Q54. Correct answer: (B) it produces the same result as some serial execution
+Q55. Key points: Two transactions read the same value and both write back updated values; the second write overwrites the first, losing an update. E.g., T1 and T2 both read Balance=100, each add 50 and write 150, losing one +50.
+Q56. Correct answer: (B) Dirty read
+Q57. Key points: T1: Write(A=50) [uncommitted]; T2: Read(A=50); T1: Rollback (A reverts to old value); T2 has now used an invalid, uncommitted value of A -- a dirty read.
+Q58. Correct answer: (B) releases its first lock
+Q59. Key points: 2PL has a growing phase (acquiring locks) and a shrinking phase (releasing locks), with no new locks acquired after the first release; this ordering guarantees conflict-serializability schedules.
+Q60. Correct answer: (D) Normalization
+Q61. Key points: Mutual exclusion, hold-and-wait, no preemption, and circular wait must all hold simultaneously for a deadlock to occur.
+Q62. Correct answer: (C) Deadlock detection and recovery
+Q63. Key points: Prevention avoids deadlocks upfront (e.g., ordering resources) but may reduce concurrency/throughput; detection allows more concurrency but incurs overhead for periodic checks and rollback cost when deadlocks are found.
+Q64. Correct answer: (B) Transaction timestamps
+Q65. Key points: Both use transaction timestamps to decide whether a requesting transaction waits or is aborted, preventing circular wait and hence deadlock; Wait-Die is non-preemptive (older waits, younger dies), Wound-Wait is preemptive (older wounds/preempts younger).
+Q66. Correct answer: (B) Write-Ahead Logging (WAL)
+Q67. Key points: A checkpoint records the state at a point in time and flushes committed changes to disk, so recovery only needs to process the log after the last checkpoint instead of the entire log.
+Q68. Correct answer: (B) discarding the current page table and reverting to the shadow page table
+Q69. Key points: Log every update (before/after image) to stable storage before applying it to the database; on crash, use the log to redo committed transactions and undo uncommitted ones, using checkpoints to limit the log scanned.
+Q70. Correct answer: (B) Interleaved conflicting operations causing incorrect results
+Q71. Key points: Conflict serializability requires that conflicting operations can be reordered to a serial schedule; view serializability is a broader condition based on read-from relationships and final writes, and every conflict-serializable schedule is view-serializable but not vice versa.
+Q72. Correct answer: (C) It holds all exclusive locks until commit/abort, preventing cascading rollback
+Q73. Key points: Lower isolation levels reduce locking overhead and increase concurrency/throughput; many applications tolerate minor anomalies (e.g., non-repeatable reads) in exchange for better performance.
+Q74. Correct answer: (B) Phantom read
+Q75. Key points: Interleaving T1:Read(A) -> T2:Read(B) -> T1:Write(A) -> T2:Write(B) -> T1:Read(B) -> T2:Read(A) ... creates a cycle in the precedence graph (T1->T2 and T2->T1), so it is non-serializable.
+Q76. Correct answer: (B) Sequential file
+Q77. Key points: Indexing is a data structure technique used to quickly locate and access data in a database without scanning every row, improving query performance.
+Q78. Correct answer: (B) The primary key of a sorted file
+Q79. Correct answer: (B) B+ Tree index
+Q80. Key points: Primary index is built on the primary key of a sorted file (sparse, one entry per block); secondary index is built on a non-key/non-ordering attribute (dense, one entry per record), e.g., an index on Salary in addition to the primary index on EmpID.
+Q81. Correct answer: (B) Leaf nodes only
+Q82. Key points: Starting at the root, compare the search key to separator values to choose the correct child pointer, repeat at each internal level until reaching a leaf node, then scan the leaf for the matching key.
+Q83. Correct answer: (A) The data file is physically sorted on a non-key attribute used for indexing
+Q84. Key points: B-Tree stores data pointers in both internal and leaf nodes; B+ Tree stores data only in leaf nodes, which are linked sequentially, making B+ Trees far more efficient for range queries and sequential scans.
+Q85. Correct answer: (B) Document-based
+Q86. Key points: Key-Value stores (simple key-value pairs), Document stores (JSON/BSON documents), Column-family stores (wide columns grouped by family), Graph databases (nodes and edges for relationship-heavy data).
+Q87. Correct answer: (B) Document store
+Q88. Key points: NoSQL databases offer horizontal scalability, schema flexibility for unstructured/semi-structured data, and high write/read throughput, which relational databases struggle to provide at massive distributed scale.
+Q89. Correct answer: (B) Stored across multiple physical locations, appearing as a single logical database
+Q90. Key points: Fragmentation splits a relation for distribution across sites. Horizontal fragmentation divides rows (tuples) into subsets; vertical fragmentation divides columns (attributes) into subsets, each stored possibly at different sites.
+Q91. Correct answer: (B) Reliability/Availability
+Q92. Key points: CAP theorem states a distributed system can guarantee at most two of Consistency, Availability, and Partition Tolerance simultaneously; designers must choose which to prioritize (e.g., AP vs CP) based on application needs.
+Q93. Correct answer: (B) Security attack that exploits unsanitized SQL input
+Q94. Key points: Use parameterized queries/prepared statements, and validate/sanitize all user input; additionally apply least-privilege database accounts and escape special characters.
+Q95. Correct answer: (B) Authentication
+Q96. Key points: Authentication verifies who a user is (e.g., login credentials); authorization determines what an authenticated user is permitted to do (e.g., read/write privileges on specific tables).
+Q97. Correct answer: (B) Low cardinality (few distinct values)
+Q98. Key points: Use a hash or B+ Tree index on CustomerID for fast exact-match lookups, and a B+ Tree (clustering) index on OrderDate for efficient range queries; consider a composite index if both filters are used together frequently.
+Q99. Correct answer: (B) Very fast direct/exact-match retrieval
+Q100. Key points: Regional data centers holding horizontally fragmented data by geography, with replication of critical tables (e.g., product catalog) across sites, a global transaction coordinator for distributed transactions, and failover replicas for fault tolerance.

@@ -14,6 +14,7 @@ namespace StudentInformationSys.Models.ViewModels
         public string? BTLevel { get; set; }
         public string? Difficulty { get; set; }
         public string QuestionType { get; set; } = "All";
+        public int? SyllabusUnitId { get; set; }
         public List<GeneratedQuestionItemViewModel> Questions { get; set; } = new();
     }
 
@@ -27,8 +28,8 @@ namespace StudentInformationSys.Models.ViewModels
         [StringLength(100)]
         public string? Unit { get; set; }
 
-        [StringLength(200)]
-        public string? Topic { get; set; }
+        public int? SyllabusUnitId { get; set; }
+
 
         [StringLength(20)]
         public string? BTLevel { get; set; }
@@ -45,5 +46,8 @@ namespace StudentInformationSys.Models.ViewModels
         public string? Option4 { get; set; }
 
         public int? CorrectOption { get; set; } // 1, 2, 3, or 4
+
+        public string? DiagramPrompt { get; set; }
+        public string? DiagramPath { get; set; }
     }
 }

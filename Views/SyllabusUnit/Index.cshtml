@@ -1,0 +1,184 @@
+@model IList<StudentInformationSys.Models.SyllabusUnit>
+@{
+    var subject = (StudentInformationSys.Models.Subject)ViewBag.Subject;
+    ViewData["Title"] = $"{subject.Name} - Syllabus Units";
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+        <h4 class="fw-bold mb-0"><i class="bi bi-book-half me-2 text-primary"></i>Syllabus Units: @subject.Name</h4>
+        <small class="text-muted">Code: <span class="badge bg-secondary">@subject.Code</span> | Course: @subject.Course?.Name | Semester: @subject.Semester?.Name</small>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="UnassignedQuestionsReview" asp-route-subjectId="@subject.Id" class="btn btn-outline-warning btn-sm">
+            <i class="bi bi-exclamation-circle me-1"></i>Unmapped Questions
+        </a>
+        <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createUnitModal">
+            <i class="bi bi-plus-lg me-1"></i>Add Unit
+        </button>
+        @if (User.IsInRole("Faculty"))
+        {
+            <a asp-controller="Faculty" asp-action="Index" class="btn btn-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back Dashboard</a>
+        }
+        else
+        {
+            <a asp-controller="Subject" asp-action="Index" class="btn btn-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back Subjects</a>
+        }
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-3" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-3" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th style="width: 15%">Unit Number</th>
+                        <th>Unit Title</th>
+                        <th style="width: 15%">Status</th>
+                        <th style="width: 20%">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">
+                                <i class="bi bi-journals d-block mb-2" style="font-size: 2rem;"></i>
+                                No syllabus units configured for this subject yet.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr class="@(item.IsActive ? "" : "table-light text-muted")">
+                                <td class="fw-bold ps-4">Unit @item.UnitNumber</td>
+                                <td class="fw-semibold">@item.Title</td>
+                                <td>
+                                    <span class="badge @(item.IsActive ? "bg-success" : "bg-danger")">
+                                        @(item.IsActive ? "Active" : "Archived")
+                                    </span>
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-outline-warning edit-unit-btn"
+                                            data-id="@item.Id" data-number="@item.UnitNumber" data-title="@item.Title"
+                                            data-bs-toggle="modal" data-bs-target="#editUnitModal">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <form asp-action="ToggleActive" asp-route-id="@item.Id" method="post" class="d-inline"
+                                          onsubmit="return confirm('@(item.IsActive ? "Archive this unit? Unmapped or newly created questions will not be able to reference it." : "Restore this unit?")')">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm @(item.IsActive ? "btn-outline-danger" : "btn-outline-success")">
+                                            @if (item.IsActive)
+                                            {
+                                                <i class="bi bi-archive" title="Archive"></i>
+                                            }
+                                            else
+                                            {
+                                                <i class="bi bi-arrow-counterclockwise" title="Restore"></i>
+                                            }
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Create Unit Modal -->
+<div class="modal fade" id="createUnitModal" tabindex="-1" aria-labelledby="createUnitModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="subjectId" value="@subject.Id" />
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title fw-bold" id="createUnitModalLabel"><i class="bi bi-plus-lg me-2"></i>Add Syllabus Unit</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Unit Number</label>
+                        <input type="number" name="unitNumber" class="form-control" required min="1" value="@(Model.Any() ? Model.Max(m => m.UnitNumber) + 1 : 1)" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Unit Title</label>
+                        <input type="text" name="title" class="form-control" placeholder="e.g. Introduction to OOP" required max="200" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Save Unit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Unit Modal -->
+<div class="modal fade" id="editUnitModal" tabindex="-1" aria-labelledby="editUnitModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="Edit" method="post" id="editUnitForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="editUnitId" />
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title fw-bold" id="editUnitModalLabel"><i class="bi bi-pencil-square me-2"></i>Edit Syllabus Unit</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Unit Number</label>
+                        <input type="number" name="unitNumber" id="editUnitNumber" class="form-control" required min="1" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Unit Title</label>
+                        <input type="text" name="title" id="editUnitTitle" class="form-control" required max="200" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-warning">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('.edit-unit-btn').click(function() {
+                var id = $(this).data('id');
+                var number = $(this).data('number');
+                var title = $(this).data('title');
+
+                $('#editUnitId').val(id);
+                $('#editUnitNumber').val(number);
+                $('#editUnitTitle').val(title);
+            });
+        });
+    </script>
+}

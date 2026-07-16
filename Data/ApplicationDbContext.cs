@@ -25,10 +25,12 @@ namespace StudentInformationSys.Data
         public DbSet<EmailOTP> EmailOTPs { get; set; }
         public DbSet<QuestionBankHeader> QuestionBankHeaders { get; set; }
         public DbSet<Question> Questions { get; set; }
+        public DbSet<SyllabusUnit> SyllabusUnits { get; set; }
         public DbSet<PaperPattern> PaperPatterns { get; set; }
         public DbSet<PaperPatternSection> PaperPatternSections { get; set; }
         public DbSet<GeneratedPaper> GeneratedPapers { get; set; }
         public DbSet<GeneratedPaperQuestion> GeneratedPaperQuestions { get; set; }
+        public DbSet<QuestionPaperTemplate> QuestionPaperTemplates { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -227,6 +229,23 @@ namespace StudentInformationSys.Data
                 .HasForeignKey(q => q.CreatedById)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // SyllabusUnit configurations and relationships
+            builder.Entity<SyllabusUnit>().HasIndex(su => new { su.SubjectId, su.UnitNumber }).IsUnique();
+            builder.Entity<SyllabusUnit>().HasIndex(su => new { su.SubjectId, su.Title }).IsUnique();
+
+            builder.Entity<SyllabusUnit>()
+                .HasOne(su => su.Subject)
+                .WithMany(s => s.SyllabusUnits)
+                .HasForeignKey(su => su.SubjectId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Question -> SyllabusUnit
+            builder.Entity<Question>()
+                .HasOne(q => q.SyllabusUnit)
+                .WithMany()
+                .HasForeignKey(q => q.SyllabusUnitId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             // PaperPattern relationships
             builder.Entity<PaperPattern>()
                 .HasOne(p => p.Department)
@@ -310,6 +329,16 @@ namespace StudentInformationSys.Data
                 .HasOne(gq => gq.Question)
                 .WithMany()
                 .HasForeignKey(gq => gq.QuestionId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<QuestionPaperTemplate>()
+                .HasIndex(qt => qt.CollegeId)
+                .IsUnique();
+
+            builder.Entity<QuestionPaperTemplate>()
+                .HasOne(qt => qt.College)
+                .WithMany()
+                .HasForeignKey(qt => qt.CollegeId)
                 .OnDelete(DeleteBehavior.Cascade);
         }
     }

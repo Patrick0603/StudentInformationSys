@@ -50,15 +50,13 @@
                         </div>
                         <div class="card-body p-4">
                             <div class="row g-3 mb-3">
-                                <div class="col-md-4 col-sm-6">
+                                <div class="col-md-6 col-sm-6">
                                     <label class="form-label small fw-bold text-muted">Unit</label>
-                                    <input type="text" asp-for="Questions[i].Unit" class="form-control form-control-sm border-2" placeholder="e.g. Unit 1" />
+                                    <select asp-for="Questions[i].SyllabusUnitId" class="form-select form-select-sm border-2" asp-items="ViewBag.SyllabusUnits">
+                                        <option value="">-- Select Unit --</option>
+                                    </select>
                                 </div>
-                                <div class="col-md-4 col-sm-6">
-                                    <label class="form-label small fw-bold text-muted">Topic</label>
-                                    <input type="text" asp-for="Questions[i].Topic" class="form-control form-control-sm border-2" placeholder="e.g. Recursion" />
-                                </div>
-                                <div class="col-md-2 col-sm-4">
+                                <div class="col-md-3 col-sm-6">
                                     <label class="form-label small fw-bold text-muted">BT Level</label>
                                     <select asp-for="Questions[i].BTLevel" class="form-select form-select-sm border-2">
                                         <option value="BT1">BT1 (Remembering)</option>
@@ -69,7 +67,7 @@
                                         <option value="BT6">BT6 (Creating)</option>
                                     </select>
                                 </div>
-                                <div class="col-md-2 col-sm-4">
+                                <div class="col-md-3 col-sm-6">
                                     <label class="form-label small fw-bold text-muted">Difficulty</label>
                                     <select asp-for="Questions[i].Difficulty" class="form-select form-select-sm border-2">
                                         <option value="Easy">Easy</option>
@@ -126,6 +124,20 @@
                                     </div>
                                 </div>
                             </div>
+
+                            <input type="hidden" asp-for="Questions[i].DiagramPath" />
+                            <input type="hidden" asp-for="Questions[i].DiagramPrompt" />
+
+                            @if (!string.IsNullOrEmpty(Model.Questions[i].DiagramPath))
+                            {
+                                <div class="mt-3 p-3 border rounded bg-white" style="max-width: 400px;">
+                                    <div class="small fw-bold text-muted mb-2"><i class="bi bi-image me-1 text-primary"></i>Visual Schematic Diagram (AI Assigned):</div>
+                                    <div class="mb-2">
+                                        <img src="@Model.Questions[i].DiagramPath" alt="Question Diagram" class="img-fluid rounded border bg-light shadow-xs" style="max-height: 180px; object-fit: contain;" />
+                                    </div>
+                                    <div class="small text-muted italic">Prompt: @Model.Questions[i].DiagramPrompt</div>
+                                </div>
+                            }
                         </div>
                     </div>
                 }

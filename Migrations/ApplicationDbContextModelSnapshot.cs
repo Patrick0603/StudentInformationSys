@@ -673,6 +673,10 @@ namespace StudentInformationSys.Migrations
                     b.Property<int>("SemesterId")
                         .HasColumnType("int");
 
+                    b.Property<string>("SetName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<int>("SubjectId")
                         .HasColumnType("int");
 
@@ -703,6 +707,9 @@ namespace StudentInformationSys.Migrations
                         .HasColumnType("int");
 
                     b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MarksPerQuestion")
                         .HasColumnType("int");
 
                     b.Property<string>("Section")
@@ -793,6 +800,9 @@ namespace StudentInformationSys.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("AttemptQuestions")
+                        .HasColumnType("int");
+
                     b.Property<string>("BTLevelDistribution")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
@@ -819,6 +829,10 @@ namespace StudentInformationSys.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("SyllabusUnitIds")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.HasKey("Id");
 
@@ -848,15 +862,16 @@ namespace StudentInformationSys.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("DiagramPath")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<string>("Difficulty")
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
-
-                    b.Property<int>("Marks")
-                        .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
@@ -885,9 +900,8 @@ namespace StudentInformationSys.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<string>("Topic")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                    b.Property<int?>("SyllabusUnitId")
+                        .HasColumnType("int");
 
                     b.Property<string>("Unit")
                         .HasMaxLength(100)
@@ -898,6 +912,8 @@ namespace StudentInformationSys.Migrations
                     b.HasIndex("CreatedById");
 
                     b.HasIndex("QuestionBankId");
+
+                    b.HasIndex("SyllabusUnitId");
 
                     b.ToTable("Questions");
                 });
@@ -951,6 +967,85 @@ namespace StudentInformationSys.Migrations
                     b.HasIndex("SubjectId");
 
                     b.ToTable("QuestionBankHeaders");
+                });
+
+            modelBuilder.Entity("StudentInformationSys.Models.QuestionPaperTemplate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BodyFontSize")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CollegeDisplayName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("CollegeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DividerStyle")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("FooterText")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("HeaderFontSize")
+                        .HasColumnType("int");
+
+                    b.Property<string>("HeaderLeftText")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("HeaderRightText")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Instructions")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("LogoHeight")
+                        .HasColumnType("int");
+
+                    b.Property<string>("LogoPath")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("LogoPosition")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("LogoWidth")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("ShowMetadataLabels")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ShowPageNumbers")
+                        .HasColumnType("bit");
+
+                    b.Property<double>("SpacingMultiplier")
+                        .HasColumnType("float");
+
+                    b.Property<string>("TextAlignment")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CollegeId")
+                        .IsUnique();
+
+                    b.ToTable("QuestionPaperTemplates");
                 });
 
             modelBuilder.Entity("StudentInformationSys.Models.Semester", b =>
@@ -1156,6 +1251,45 @@ namespace StudentInformationSys.Migrations
                         .HasFilter("[Code] IS NOT NULL");
 
                     b.ToTable("Subjects");
+                });
+
+            modelBuilder.Entity("StudentInformationSys.Models.SyllabusUnit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("SubjectId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("UnitNumber")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SubjectId", "Title")
+                        .IsUnique();
+
+                    b.HasIndex("SubjectId", "UnitNumber")
+                        .IsUnique();
+
+                    b.ToTable("SyllabusUnits");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -1417,9 +1551,16 @@ namespace StudentInformationSys.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("StudentInformationSys.Models.SyllabusUnit", "SyllabusUnit")
+                        .WithMany()
+                        .HasForeignKey("SyllabusUnitId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("CreatedBy");
 
                     b.Navigation("QuestionBank");
+
+                    b.Navigation("SyllabusUnit");
                 });
 
             modelBuilder.Entity("StudentInformationSys.Models.QuestionBankHeader", b =>
@@ -1454,6 +1595,17 @@ namespace StudentInformationSys.Migrations
                     b.Navigation("Semester");
 
                     b.Navigation("Subject");
+                });
+
+            modelBuilder.Entity("StudentInformationSys.Models.QuestionPaperTemplate", b =>
+                {
+                    b.HasOne("StudentInformationSys.Models.College", "College")
+                        .WithMany()
+                        .HasForeignKey("CollegeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("College");
                 });
 
             modelBuilder.Entity("StudentInformationSys.Models.Student", b =>
@@ -1551,6 +1703,17 @@ namespace StudentInformationSys.Migrations
                     b.Navigation("Semester");
                 });
 
+            modelBuilder.Entity("StudentInformationSys.Models.SyllabusUnit", b =>
+                {
+                    b.HasOne("StudentInformationSys.Models.Subject", "Subject")
+                        .WithMany("SyllabusUnits")
+                        .HasForeignKey("SubjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Subject");
+                });
+
             modelBuilder.Entity("StudentInformationSys.Models.AcademicYear", b =>
                 {
                     b.Navigation("Students");
@@ -1623,6 +1786,11 @@ namespace StudentInformationSys.Migrations
                     b.Navigation("Students");
 
                     b.Navigation("Subjects");
+                });
+
+            modelBuilder.Entity("StudentInformationSys.Models.Subject", b =>
+                {
+                    b.Navigation("SyllabusUnits");
                 });
 #pragma warning restore 612, 618
         }

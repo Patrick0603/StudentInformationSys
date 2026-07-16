@@ -62,11 +62,20 @@
                                     {
                                         foreach (var qb in ViewBag.QuestionBanks)
                                         {
-                                            <option value="@qb.QuestionBankId">@qb.Name (@qb.Subject?.Name - Sem @qb.Semester?.SemesterNumber)</option>
+                                            <option value="@qb.QuestionBankId" selected="@(Model.QuestionBankId == qb.QuestionBankId ? "selected" : null)">@qb.Name (@qb.Subject?.Name - Sem @qb.Semester?.SemesterNumber)</option>
                                         }
                                     }
                                 </select>
                                 <span asp-validation-for="QuestionBankId" class="text-danger mt-1 d-block"></span>
+                            </div>
+
+                            <!-- Syllabus Unit Selection -->
+                            <div class="mb-4">
+                                <label asp-for="SyllabusUnitId" class="form-label fw-bold text-dark"><i class="bi bi-book-half me-1"></i>Syllabus Unit (Optional)</label>
+                                <select asp-for="SyllabusUnitId" class="form-select form-select-lg border" id="SyllabusUnitSelect">
+                                    <option value="">-- Select Syllabus Unit --</option>
+                                </select>
+                                <span asp-validation-for="SyllabusUnitId" class="text-danger mt-1 d-block"></span>
                             </div>
 
                             <!-- Navigation Tabs -->
@@ -172,6 +181,16 @@
                                         <option value="Text">Descriptive Only</option>
                                     </select>
                                 </div>
+
+                                <div class="col-md-12 mt-3">
+                                    <div class="form-check form-switch border rounded p-3 bg-light">
+                                        <input class="form-check-input ms-0 me-2" type="checkbox" asp-for="GenerateDiagramQuestions" id="GenerateDiagramQuestionsCheck">
+                                        <label class="form-check-label fw-semibold text-dark" for="GenerateDiagramQuestionsCheck">
+                                            <i class="bi bi-image me-1 text-primary"></i> Generate diagram-based questions (with visual schematic)
+                                        </label>
+                                        <small class="d-block text-muted mt-1 ps-4">Gemini will formulate questions based on visual models and we will pre-assign a blueprint diagram description schematic template.</small>
+                                    </div>
+                                </div>
                             </div>
 
                             <!-- Submit button -->
@@ -235,6 +254,50 @@
             var generateBtn = document.getElementById('generateBtn');
             var loadingOverlay = document.getElementById('loadingOverlay');
             var modeInput = document.getElementById('GenerationModeInput');
+
+            // Load Syllabus Units on Question Bank select
+            var qbSelect = document.getElementById('QuestionBankSelect');
+            var unitSelect = document.getElementById('SyllabusUnitSelect');
+            if (qbSelect && unitSelect) {
+                qbSelect.addEventListener('change', function() {
+                    var qbId = this.value;
+                    unitSelect.innerHTML = '<option value="">-- Select Syllabus Unit --</option>';
+                    if (qbId) {
+                        fetch('/SyllabusUnit/GetActiveUnitsByQuestionBank?questionBankId=' + qbId)
+                            .then(response => response.json())
+                            .then(data => {
+                                data.forEach(function(unit) {
+                                    var opt = document.createElement('option');
+                                    opt.value = unit.id;
+                                    opt.textContent = unit.text;
+                                    unitSelect.appendChild(opt);
+                                });
+                            });
+                    }
+                });
+                
+                // Trigger on load if there's an initial value
+                if (qbSelect.value) {
+                    var initialQbId = qbSelect.value;
+                    fetch('/SyllabusUnit/GetActiveUnitsByQuestionBank?questionBankId=' + initialQbId)
+                        .then(response => response.json())
+                        .then(data => {
+                            data.forEach(function(unit) {
+                                var opt = document.createElement('option');
+                                opt.value = unit.id;
+                                opt.textContent = unit.text;
+                                @if (Model.SyllabusUnitId.HasValue) {
+                                    <text>
+                                    if (unit.id === @Model.SyllabusUnitId.Value) {
+                                        opt.selected = true;
+                                    }
+                                    </text>
+                                }
+                                unitSelect.appendChild(opt);
+                            });
+                        });
+                }
+            }
 
             // Pre-select mode based on URL query string
             const urlParams = new URLSearchParams(window.location.search);

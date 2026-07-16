@@ -9,11 +9,11 @@
 
 <div class="card border-0 shadow-sm">
     <div class="card-body">
-        <form asp-action="Create" method="post">
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
             @Html.AntiForgeryToken()
             <input type="hidden" asp-for="QuestionBankId" />
             <div class="row g-3">
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <label asp-for="QuestionType" class="form-label fw-semibold">Question Type</label>
                     <select asp-for="QuestionType" class="form-select" id="questionType">
                         <option value="Text">Text Question</option>
@@ -21,17 +21,14 @@
                     </select>
                     <span asp-validation-for="QuestionType" class="text-danger"></span>
                 </div>
-                <div class="col-md-3">
-                    <label asp-for="Unit" class="form-label fw-semibold">Unit</label>
-                    <input asp-for="Unit" class="form-control" />
-                    <span asp-validation-for="Unit" class="text-danger"></span>
+                <div class="col-md-4">
+                    <label asp-for="SyllabusUnitId" class="form-label fw-semibold">Syllabus Unit</label>
+                    <select asp-for="SyllabusUnitId" class="form-select" asp-items="ViewBag.SyllabusUnits">
+                        <option value="">-- Select Unit --</option>
+                    </select>
+                    <span asp-validation-for="SyllabusUnitId" class="text-danger"></span>
                 </div>
-                <div class="col-md-3">
-                    <label asp-for="Topic" class="form-label fw-semibold">Topic</label>
-                    <input asp-for="Topic" class="form-control" />
-                    <span asp-validation-for="Topic" class="text-danger"></span>
-                </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <label asp-for="BTLevel" class="form-label fw-semibold">BT Level</label>
                     <select asp-for="BTLevel" class="form-select">
                         <option value="">Select BT Level</option>
@@ -96,6 +93,13 @@
                             <span asp-validation-for="CorrectOption" class="text-danger"></span>
                         </div>
                     </div>
+                </div>
+                
+                <div class="col-md-12 border-top pt-3 mt-3">
+                    <label asp-for="DiagramFile" class="form-label fw-semibold">Diagram Image (Optional)</label>
+                    <input asp-for="DiagramFile" type="file" class="form-control" accept="image/*" />
+                    <small class="text-muted">Upload an image file (.png, .jpg, .jpeg) to associate a diagram/visual graphic with this question.</small>
+                    <span asp-validation-for="DiagramFile" class="text-danger"></span>
                 </div>
                 
                 <div class="col-12">

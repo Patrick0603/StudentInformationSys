@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using StudentInformationSys.Data;
 using StudentInformationSys.Models;
@@ -152,6 +153,25 @@ namespace StudentInformationSys.Controllers
                 ModelState.AddModelError(nameof(model.QuestionBankId), "Please select a Question Bank.");
             }
 
+            var qb = await _context.QuestionBankHeaders
+                .Include(q => q.Subject)
+                .Include(q => q.Semester)
+                .FirstOrDefaultAsync(q => q.QuestionBankId == model.QuestionBankId);
+
+            if (qb == null)
+            {
+                ModelState.AddModelError(nameof(model.QuestionBankId), "Question Bank not found.");
+            }
+            else if (model.SyllabusUnitId.HasValue && model.SyllabusUnitId.Value > 0)
+            {
+                var unitValid = await _context.SyllabusUnits
+                    .AnyAsync(u => u.Id == model.SyllabusUnitId.Value && u.SubjectId == qb.SubjectId && u.IsActive);
+                if (!unitValid)
+                {
+                    ModelState.AddModelError(nameof(model.SyllabusUnitId), "Selected unit is invalid or belongs to another subject.");
+                }
+            }
+
             if (model.GenerationMode == "Document")
             {
                 if (string.IsNullOrWhiteSpace(model.ExtractedText) && (model.Document == null || model.Document.Length == 0))
@@ -172,11 +192,6 @@ namespace StudentInformationSys.Controllers
                 return View("Create", model);
             }
 
-            var qb = await _context.QuestionBankHeaders
-                .Include(q => q.Subject)
-                .Include(q => q.Semester)
-                .FirstOrDefaultAsync(q => q.QuestionBankId == model.QuestionBankId);
-
             try
             {
                 List<GeneratedQuestionItemViewModel> questions;
@@ -186,6 +201,16 @@ namespace StudentInformationSys.Controllers
                     .Where(q => q.QuestionBankId == model.QuestionBankId)
                     .Select(q => q.QuestionText.Trim().ToLower())
                     .ToListAsync();
+
+                string? syllabusUnitInfo = null;
+                if (model.SyllabusUnitId.HasValue && model.SyllabusUnitId.Value > 0)
+                {
+                    var unitObj = await _context.SyllabusUnits.FindAsync(model.SyllabusUnitId.Value);
+                    if (unitObj != null)
+                    {
+                        syllabusUnitInfo = $"Unit {unitObj.UnitNumber} - {unitObj.Title}";
+                    }
+                }
 
                 if (model.GenerationMode == "Document")
                 {
@@ -215,7 +240,9 @@ namespace StudentInformationSys.Controllers
                         model.BTLevel, 
                         model.Difficulty, 
                         null,
-                        existingQuestionTexts);
+                        existingQuestionTexts,
+                        syllabusUnitInfo,
+                        model.GenerateDiagramQuestions);
                 }
                 else // Topic mode
                 {
@@ -225,16 +252,72 @@ namespace StudentInformationSys.Controllers
                         model.Difficulty!, 
                         model.NumQuestions, 
                         model.QuestionType,
-                        existingQuestionTexts);
+                        existingQuestionTexts,
+                        syllabusUnitInfo,
+                        model.GenerateDiagramQuestions);
                 }
 
-                // Verify and tag duplicates
+                var activeUnits = await _context.SyllabusUnits
+                    .Where(u => u.SubjectId == qb!.SubjectId && u.IsActive)
+                    .OrderBy(u => u.UnitNumber)
+                    .ToListAsync();
+
+                // Verify and tag duplicates, and map SyllabusUnitId
                 foreach (var q in questions)
                 {
                     var cleanText = q.QuestionText.Trim().ToLower();
                     if (existingQuestionTexts.Contains(cleanText))
                     {
                         q.IsSelected = false; // Uncheck duplicates
+                    }
+
+                    if (model.SyllabusUnitId.HasValue && model.SyllabusUnitId.Value > 0)
+                    {
+                        q.SyllabusUnitId = model.SyllabusUnitId.Value;
+                    }
+                    else if (!string.IsNullOrWhiteSpace(q.Unit))
+                    {
+                        var matchedUnit = activeUnits.FirstOrDefault(u => 
+                            u.UnitNumber.ToString() == q.Unit.Trim() ||
+                            $"unit {u.UnitNumber}" == q.Unit.Trim().ToLower() ||
+                            u.Title.Equals(q.Unit.Trim(), StringComparison.OrdinalIgnoreCase) ||
+                            q.Unit.Trim().Contains(u.Title, StringComparison.OrdinalIgnoreCase));
+                        
+                        if (matchedUnit != null)
+                        {
+                            q.SyllabusUnitId = matchedUnit.Id;
+                        }
+                    }
+
+                    // Assign temporary diagrams for diagram-based questions
+                    if (!string.IsNullOrWhiteSpace(q.DiagramPrompt) || cleanText.Contains("diagram") || cleanText.Contains("schematic") || cleanText.Contains("figure"))
+                    {
+                        var tempDir = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "temp");
+                        if (!Directory.Exists(tempDir))
+                        {
+                            Directory.CreateDirectory(tempDir);
+                        }
+
+                        // Determine which seed to use
+                        var seedFile = "circuit_diagram.png";
+                        var promptLower = (q.DiagramPrompt ?? "").ToLower() + " " + cleanText;
+                        if (promptLower.Contains("tree") || promptLower.Contains("node") || promptLower.Contains("search"))
+                        {
+                            seedFile = "binary_tree_diagram.png";
+                        }
+                        else if (promptLower.Contains("database") || promptLower.Contains("schema") || promptLower.Contains("table") || promptLower.Contains("relation"))
+                        {
+                            seedFile = "db_schema_diagram.png";
+                        }
+
+                        var sourcePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images", "diagrams", seedFile);
+                        if (System.IO.File.Exists(sourcePath))
+                        {
+                            var uniqueName = Guid.NewGuid().ToString() + "_" + seedFile;
+                            var destPath = Path.Combine(tempDir, uniqueName);
+                            System.IO.File.Copy(sourcePath, destPath, true);
+                            q.DiagramPath = "/uploads/temp/" + uniqueName;
+                        }
                     }
                 }
 
@@ -249,8 +332,13 @@ namespace StudentInformationSys.Controllers
                     BTLevel = model.BTLevel,
                     Difficulty = model.Difficulty,
                     QuestionType = model.QuestionType,
+                    SyllabusUnitId = model.SyllabusUnitId,
                     Questions = questions
                 };
+
+                ViewBag.SyllabusUnits = new SelectList(
+                    activeUnits.Select(u => new { u.Id, Text = $"Unit {u.UnitNumber} - {u.Title}" }),
+                    "Id", "Text");
 
                 return View("Review", reviewModel);
             }
@@ -373,12 +461,34 @@ namespace StudentInformationSys.Controllers
                     continue; // Skip duplicate question text
                 }
 
+                var finalDiagramPath = q.DiagramPath;
+                if (!string.IsNullOrEmpty(q.DiagramPath) && q.DiagramPath.StartsWith("/uploads/temp/"))
+                {
+                    var tempFileRelative = q.DiagramPath.TrimStart('/');
+                    var tempFileAbsolute = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", tempFileRelative);
+                    if (System.IO.File.Exists(tempFileAbsolute))
+                    {
+                        var diagramsDir = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "diagrams");
+                        if (!Directory.Exists(diagramsDir))
+                        {
+                            Directory.CreateDirectory(diagramsDir);
+                        }
+
+                        var fileName = Path.GetFileName(tempFileAbsolute);
+                        var destFileAbsolute = Path.Combine(diagramsDir, fileName);
+                        System.IO.File.Copy(tempFileAbsolute, destFileAbsolute, true);
+                        finalDiagramPath = "/uploads/diagrams/" + fileName;
+
+                        // Optionally delete temp file
+                        try { System.IO.File.Delete(tempFileAbsolute); } catch {}
+                    }
+                }
+
                 var question = new Question
                 {
                     QuestionBankId = model.QuestionBankId,
                     QuestionType = q.QuestionType,
-                    Unit = q.Unit,
-                    Topic = q.Topic,
+                    SyllabusUnitId = q.SyllabusUnitId,
                     BTLevel = q.BTLevel,
                     Difficulty = q.Difficulty,
                     QuestionText = q.QuestionText,
@@ -387,6 +497,7 @@ namespace StudentInformationSys.Controllers
                     Option3 = q.Option3,
                     Option4 = q.Option4,
                     CorrectOption = q.CorrectOption,
+                    DiagramPath = finalDiagramPath,
                     CreatedById = userId,
                     CreatedDate = DateTime.Now,
                     ModifiedDate = DateTime.Now,

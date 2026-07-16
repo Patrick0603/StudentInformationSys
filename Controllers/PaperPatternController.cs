@@ -85,9 +85,16 @@ namespace StudentInformationSys.Controllers
         public async Task<IActionResult> Create(PaperPattern pattern)
         {
             int calculatedTotal = 0;
-            if (pattern.Sections != null && pattern.Sections.Any())
+            if (pattern.Sections != null)
             {
-                calculatedTotal = pattern.Sections.Sum(s => s.QuestionCount * s.MarksPerQuestion);
+                foreach (var s in pattern.Sections)
+                {
+                    if (s.AttemptQuestions > s.QuestionCount)
+                    {
+                        ModelState.AddModelError(string.Empty, $"In {s.SectionName}, Attempt Questions ({s.AttemptQuestions}) cannot be greater than Total Questions ({s.QuestionCount}).");
+                    }
+                }
+                calculatedTotal = pattern.Sections.Sum(s => s.AttemptQuestions * s.MarksPerQuestion);
             }
 
             if (calculatedTotal != pattern.TotalMarks)
@@ -142,9 +149,16 @@ namespace StudentInformationSys.Controllers
             if (id != pattern.Id) return NotFound();
 
             int calculatedTotal = 0;
-            if (pattern.Sections != null && pattern.Sections.Any())
+            if (pattern.Sections != null)
             {
-                calculatedTotal = pattern.Sections.Sum(s => s.QuestionCount * s.MarksPerQuestion);
+                foreach (var s in pattern.Sections)
+                {
+                    if (s.AttemptQuestions > s.QuestionCount)
+                    {
+                        ModelState.AddModelError(string.Empty, $"In {s.SectionName}, Attempt Questions ({s.AttemptQuestions}) cannot be greater than Total Questions ({s.QuestionCount}).");
+                    }
+                }
+                calculatedTotal = pattern.Sections.Sum(s => s.AttemptQuestions * s.MarksPerQuestion);
             }
 
             if (calculatedTotal != pattern.TotalMarks)
@@ -179,10 +193,12 @@ namespace StudentInformationSys.Controllers
                     {
                         SectionName = s.SectionName,
                         QuestionCount = s.QuestionCount,
+                        AttemptQuestions = s.AttemptQuestions,
                         MarksPerQuestion = s.MarksPerQuestion,
                         QuestionType = s.QuestionType,
                         BTLevelDistribution = s.BTLevelDistribution,
-                        DifficultyDistribution = s.DifficultyDistribution
+                        DifficultyDistribution = s.DifficultyDistribution,
+                        SyllabusUnitIds = s.SyllabusUnitIds
                     });
                 }
 

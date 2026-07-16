@@ -1,0 +1,102 @@
+@model IList<StudentInformationSys.Models.Question>
+@{
+    var subject = (StudentInformationSys.Models.Subject)ViewBag.Subject;
+    ViewData["Title"] = "Map Legacy Questions";
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+        <h4 class="fw-bold mb-0"><i class="bi bi-shuffle me-2 text-warning"></i>Map Legacy Questions: @subject.Name</h4>
+        <small class="text-muted">Map legacy text unit values of questions into structured syllabus units.</small>
+    </div>
+    <div>
+        <a asp-action="Index" asp-route-subjectId="@subject.Id" class="btn btn-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Back to Units
+        </a>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-3" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-3" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-light py-3">
+        <h6 class="fw-bold text-dark mb-0"><i class="bi bi-list-check me-2"></i>Questions Requiring Review (@Model.Count)</h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 15%">Legacy Unit Text</th>
+                        <th>Question Text</th>
+                        <th style="width: 15%">Bank</th>
+                        <th style="width: 30%">Assign to Syllabus Unit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">
+                                <i class="bi bi-check2-circle d-block mb-2 text-success" style="font-size: 2.5rem;"></i>
+                                All questions are fully mapped! No legacy questions require review.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="badge bg-warning text-dark font-monospace">@item.Unit</span>
+                                </td>
+                                <td>
+                                    <div class="text-wrap" style="max-width: 500px; font-size: 0.9rem;">
+                                        @item.QuestionText
+                                    </div>
+                                    <div class="mt-1">
+                                        <span class="badge bg-light text-secondary border">@item.QuestionType</span>
+                                        <span class="badge bg-light text-secondary border">@item.Difficulty</span>
+                                        <span class="badge bg-light text-secondary border">@item.BTLevel</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <small class="text-muted d-block">Bank: @item.QuestionBank?.Name</small>
+                                </td>
+                                <td>
+                                    <form asp-action="MapLegacyQuestion" method="post" class="row g-2 align-items-center">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="questionId" value="@item.QuestionId" />
+                                        <div class="col-8">
+                                            <select name="syllabusUnitId" class="form-select form-select-sm" asp-items="ViewBag.ActiveUnits" required>
+                                                <option value="">-- Choose Unit --</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-4">
+                                            <button type="submit" class="btn btn-primary btn-sm w-100">Map</button>
+                                        </div>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -99,6 +99,10 @@
                    asp-controller="Subject" asp-action="Index">
                     <i class="bi bi-journal-text"></i><span>Subjects</span>
                 </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "SyllabusUnit" ? "active" : "")"
+                   asp-controller="SyllabusUnit" asp-action="SubjectsList">
+                    <i class="bi bi-book-half"></i><span>Syllabus Units</span>
+                </a>
 
                 <div class="nav-section">Examination</div>
                 <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "PaperPattern" ? "active" : "")"
@@ -108,6 +112,10 @@
                 <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "QuestionPaper" ? "active" : "")"
                    asp-controller="QuestionPaper" asp-action="Index">
                     <i class="bi bi-file-earmark-text"></i><span>Question Papers</span>
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "TemplateSettings" ? "active" : "")"
+                   asp-controller="TemplateSettings" asp-action="Index">
+                    <i class="bi bi-file-earmark-pdf"></i><span>Paper Templates</span>
                 </a>
 
                 <div class="nav-section">Lookup</div>
@@ -173,6 +181,10 @@
                    asp-controller="Subject" asp-action="Index">
                     <i class="bi bi-journal-text"></i><span>Subjects</span>
                 </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "SyllabusUnit" ? "active" : "")"
+                   asp-controller="SyllabusUnit" asp-action="SubjectsList">
+                    <i class="bi bi-book-half"></i><span>Syllabus Units</span>
+                </a>
 
                 <div class="nav-section">Examination</div>
                 <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "PaperPattern" ? "active" : "")"
@@ -182,6 +194,10 @@
                 <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "QuestionPaper" ? "active" : "")"
                    asp-controller="QuestionPaper" asp-action="Index">
                     <i class="bi bi-file-earmark-text"></i><span>Question Papers</span>
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "TemplateSettings" ? "active" : "")"
+                   asp-controller="TemplateSettings" asp-action="Index">
+                    <i class="bi bi-file-earmark-pdf"></i><span>Paper Templates</span>
                 </a>
 
                 <div class="nav-section">Lookup</div>
@@ -201,6 +217,10 @@
                 <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Faculty" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")"
                    asp-controller="Faculty" asp-action="Index">
                     <i class="bi bi-journal-check"></i><span>My Assigned Subjects</span>
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "SyllabusUnit" && ViewContext.RouteData.Values["action"]?.ToString() == "SubjectsList" ? "active" : "")"
+                   asp-controller="SyllabusUnit" asp-action="SubjectsList">
+                    <i class="bi bi-book-half"></i><span>Syllabus Units</span>
                 </a>
                 <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Faculty" && ViewContext.RouteData.Values["action"]?.ToString() == "Profile" ? "active" : "")"
                    asp-controller="Faculty" asp-action="Profile">

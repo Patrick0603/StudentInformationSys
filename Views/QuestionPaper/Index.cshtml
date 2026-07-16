@@ -40,7 +40,13 @@
                     foreach (var item in Model)
                     {
                         <tr>
-                            <td><strong>@item.PaperName</strong></td>
+                            <td>
+                                <strong>@item.PaperName</strong>
+                                @if (!string.IsNullOrEmpty(item.SetName))
+                                {
+                                    <span class="badge bg-secondary ms-1">Set @item.SetName</span>
+                                }
+                            </td>
                             <td>@(item.Pattern?.Name ?? "Custom / No Pattern")</td>
                             <td>@item.Subject?.Name (@item.Subject?.Code)</td>
                             <td>@item.Semester?.Name</td>

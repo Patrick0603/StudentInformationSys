@@ -20,6 +20,10 @@ namespace StudentInformationSys.Models
 
         [Required]
         [Range(1, 100)]
+        public int AttemptQuestions { get; set; } = 1;
+
+        [Required]
+        [Range(1, 100)]
         public int MarksPerQuestion { get; set; }
 
         [Required]
@@ -31,6 +35,9 @@ namespace StudentInformationSys.Models
 
         [StringLength(200)]
         public string? DifficultyDistribution { get; set; }
+
+        [StringLength(500)]
+        public string? SyllabusUnitIds { get; set; }
 
         // Navigation properties
         public PaperPattern? PaperPattern { get; set; }

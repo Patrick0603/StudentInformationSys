@@ -15,8 +15,8 @@ namespace StudentInformationSys.Services
             // Split text into lines
             var lines = text.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None);
             
-            // Regex to match question starts: e.g. "1. ", "Q2) ", "Question 3: ", "10. "
-            var questionStartRegex = new Regex(@"^\s*(?:Q(?:uestion)?\s*)?(\d+)[.:)]\s*(.*)$", RegexOptions.IgnoreCase);
+            // Regex to match question starts: e.g. "1. ", "Q2) ", "Question 3: ", "10. ", "Q1 ", "Question 1 "
+            var questionStartRegex = new Regex(@"^\s*(?:(?:Q(?:uestion|ue)?\s*\.?\s*)?(\d+)\s*[.:)]|(?:Q(?:uestion|ue)?\s*\.?\s*)(\d+)\s+)(.*)$", RegexOptions.IgnoreCase);
             
             // Regex to match option starts: e.g. "A. ", "b) ", "(c) ", "1. " (if within a question and not a new question)
             var optionRegex = new Regex(@"^\s*[(\[]?([A-D]|[a-d])[.)\]]\s*(.*)$");
@@ -32,6 +32,9 @@ namespace StudentInformationSys.Services
                 var line = rawLine.Trim();
                 if (string.IsNullOrEmpty(line)) continue;
 
+                // Check if this line is a header, footer or system metadata and skip it
+                if (IsHeaderFooterOrMetadata(line)) continue;
+
                 // Check if this line starts a new question
                 var questionMatch = questionStartRegex.Match(line);
                 if (questionMatch.Success)
@@ -43,7 +46,7 @@ namespace StudentInformationSys.Services
                         questions.Add(currentQuestion);
                     }
 
-                    var questionContent = questionMatch.Groups[2].Value.Trim();
+                    var questionContent = questionMatch.Groups[3].Value.Trim();
 
                     currentQuestion = new QuestionVM
                     {
@@ -131,6 +134,21 @@ namespace StudentInformationSys.Services
             if (string.IsNullOrEmpty(input)) return null;
             // Remove excessive whitespace
             return Regex.Replace(input.Trim(), @"\s+", " ");
+        }
+
+        private bool IsHeaderFooterOrMetadata(string line)
+        {
+            var lower = line.ToLowerInvariant();
+            return lower.Contains("subject:") ||
+                   lower.Contains("course:") ||
+                   lower.Contains("semester:") ||
+                   lower.Contains("duration:") ||
+                   lower.Contains("marks:") ||
+                   lower.Contains("date:") ||
+                   lower.Contains("generated automatically") ||
+                   lower.Contains("department of") ||
+                   Regex.IsMatch(lower, @"^page\s*\d+(\s*of\s*\d+)?$") ||
+                   Regex.IsMatch(lower, @"^\s*qp_\d+_\d+_[a-f0-9]+\.pdf\s*$");
         }
     }
 }

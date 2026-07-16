@@ -18,8 +18,6 @@ namespace StudentInformationSys.Models
         [StringLength(100)]
         public string? Unit { get; set; }
 
-        [StringLength(200)]
-        public string? Topic { get; set; }
 
         [StringLength(20)]
         public string? BTLevel { get; set; }
@@ -44,6 +42,12 @@ namespace StudentInformationSys.Models
         public DateTime? ModifiedDate { get; set; }
 
         public bool IsActive { get; set; } = true;
+
+        public int? SyllabusUnitId { get; set; }
+        public SyllabusUnit? SyllabusUnit { get; set; }
+
+        [StringLength(500)]
+        public string? DiagramPath { get; set; }
 
         public QuestionBankHeader? QuestionBank { get; set; }
         public ApplicationUser? CreatedBy { get; set; }

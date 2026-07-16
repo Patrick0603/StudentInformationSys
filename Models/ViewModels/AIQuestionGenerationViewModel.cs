@@ -35,5 +35,10 @@ namespace StudentInformationSys.Models.ViewModels
         public string QuestionType { get; set; } = "All"; // All, Text, MCQ
 
         public string? ExtractedText { get; set; }
+
+        public int? SyllabusUnitId { get; set; }
+
+        [Display(Name = "Generate diagram-based questions (with visual schematic)")]
+        public bool GenerateDiagramQuestions { get; set; }
     }
 }

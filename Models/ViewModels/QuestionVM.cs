@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
 
 namespace StudentInformationSys.Models.ViewModels
 {
@@ -16,8 +17,8 @@ namespace StudentInformationSys.Models.ViewModels
         [StringLength(100)]
         public string? Unit { get; set; }
 
-        [StringLength(200)]
-        public string? Topic { get; set; }
+        public int? SyllabusUnitId { get; set; }
+
 
         [StringLength(20)]
         public string? BTLevel { get; set; }
@@ -34,5 +35,12 @@ namespace StudentInformationSys.Models.ViewModels
         public string? Option3 { get; set; }
         public string? Option4 { get; set; }
         public int? CorrectOption { get; set; } // 1, 2, 3, or 4
+
+        [Display(Name = "Upload Diagram Image")]
+        public IFormFile? DiagramFile { get; set; }
+
+        public string? DiagramPath { get; set; }
+
+        public bool RemoveDiagram { get; set; }
     }
 }

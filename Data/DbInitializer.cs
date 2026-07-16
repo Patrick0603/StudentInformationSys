@@ -286,6 +286,7 @@ namespace StudentInformationSys.Data
             }
 
             await context.SaveChangesAsync();
+            await MigrateLegacyUnitsAsync(context);
         }
 
         private static async Task<ApplicationUser> EnsureUserAsync(
@@ -319,6 +320,77 @@ namespace StudentInformationSys.Data
                 await userManager.AddToRoleAsync(user, role);
 
             return user;
+        }
+
+        public static async Task MigrateLegacyUnitsAsync(ApplicationDbContext context)
+        {
+            var questionsToMigrate = await context.Questions
+                .Include(q => q.QuestionBank)
+                .Where(q => q.SyllabusUnitId == null && q.Unit != null && q.Unit.Trim() != "")
+                .ToListAsync();
+
+            if (!questionsToMigrate.Any()) return;
+
+            foreach (var q in questionsToMigrate)
+            {
+                var subjectId = q.QuestionBank?.SubjectId;
+                if (subjectId == null) continue;
+
+                var unitText = q.Unit.Trim();
+                int unitNumber = 1;
+                string title = unitText;
+
+                var match = System.Text.RegularExpressions.Regex.Match(unitText, @"^Unit\s+(\d+)\s*[:\-]?\s*(.*)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                if (match.Success)
+                {
+                    int.TryParse(match.Groups[1].Value, out unitNumber);
+                    title = match.Groups[2].Value.Trim();
+                    if (string.IsNullOrEmpty(title))
+                    {
+                        title = $"Unit {unitNumber}";
+                    }
+                }
+                else
+                {
+                    var numMatch = System.Text.RegularExpressions.Regex.Match(unitText, @"^\d+$");
+                    if (numMatch.Success)
+                    {
+                        int.TryParse(unitText, out unitNumber);
+                        title = $"Unit {unitNumber}";
+                    }
+                }
+
+                var existingUnit = await context.SyllabusUnits
+                    .FirstOrDefaultAsync(u => u.SubjectId == subjectId.Value && (u.UnitNumber == unitNumber || u.Title == title));
+
+                if (existingUnit != null)
+                {
+                    q.SyllabusUnitId = existingUnit.Id;
+                }
+                else
+                {
+                    var existsNumber = await context.SyllabusUnits.AnyAsync(u => u.SubjectId == subjectId.Value && u.UnitNumber == unitNumber);
+                    var existsTitle = await context.SyllabusUnits.AnyAsync(u => u.SubjectId == subjectId.Value && u.Title == title);
+
+                    if (!existsNumber && !existsTitle)
+                    {
+                        var newUnit = new SyllabusUnit
+                        {
+                            SubjectId = subjectId.Value,
+                            UnitNumber = unitNumber,
+                            Title = title,
+                            IsActive = true,
+                            CreatedAt = DateTime.UtcNow
+                        };
+                        context.SyllabusUnits.Add(newUnit);
+                        await context.SaveChangesAsync();
+                        
+                        q.SyllabusUnitId = newUnit.Id;
+                    }
+                }
+            }
+
+            await context.SaveChangesAsync();
         }
     }
 }

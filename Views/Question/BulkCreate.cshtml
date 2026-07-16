@@ -10,7 +10,7 @@
 
 <div class="card border-0 shadow-sm">
     <div class="card-body">
-        <form asp-action="BulkCreate" method="post">
+        <form asp-action="BulkCreate" method="post" enctype="multipart/form-data">
             @Html.AntiForgeryToken()
             <input type="hidden" asp-for="QuestionBankId" value="@questionBankId" />
             
@@ -42,16 +42,13 @@
                                         <span asp-validation-for="Questions[i].QuestionType" class="text-danger"></span>
                                     </div>
                                     <div class="col-md-3">
-                                        <label class="form-label fw-semibold">Unit</label>
-                                        <input asp-for="Questions[i].Unit" class="form-control" />
-                                        <span asp-validation-for="Questions[i].Unit" class="text-danger"></span>
-                                    </div>
+                                         <label class="form-label fw-semibold">Unit</label>
+                                         <select asp-for="Questions[i].SyllabusUnitId" class="form-select" asp-items="ViewBag.SyllabusUnits">
+                                             <option value="">-- Select Unit --</option>
+                                         </select>
+                                         <span asp-validation-for="Questions[i].SyllabusUnitId" class="text-danger"></span>
+                                     </div>
                                     <div class="col-md-3">
-                                        <label class="form-label fw-semibold">Topic</label>
-                                        <input asp-for="Questions[i].Topic" class="form-control" />
-                                        <span asp-validation-for="Questions[i].Topic" class="text-danger"></span>
-                                    </div>
-                                    <div class="col-md-6">
                                         <label class="form-label fw-semibold">BT Level</label>
                                         <select asp-for="Questions[i].BTLevel" class="form-select">
                                             <option value="">Select BT Level</option>
@@ -64,7 +61,7 @@
                                         </select>
                                         <span asp-validation-for="Questions[i].BTLevel" class="text-danger"></span>
                                     </div>
-                                    <div class="col-md-6">
+                                    <div class="col-md-3">
                                         <label class="form-label fw-semibold">Difficulty</label>
                                         <select asp-for="Questions[i].Difficulty" class="form-select">
                                             <option value="">Select Difficulty</option>
@@ -78,6 +75,11 @@
                                         <label class="form-label fw-semibold">Question Text</label>
                                         <textarea asp-for="Questions[i].QuestionText" class="form-control" rows="3"></textarea>
                                         <span asp-validation-for="Questions[i].QuestionText" class="text-danger"></span>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold">Upload Diagram Image</label>
+                                        <input asp-for="Questions[i].DiagramFile" type="file" class="form-control" accept="image/*" />
+                                        <span asp-validation-for="Questions[i].DiagramFile" class="text-danger"></span>
                                     </div>
                                     
                                     <!-- MCQ Options -->
@@ -173,13 +175,18 @@
                                 </div>
                                 <div class="col-md-3">
                                     <label class="form-label fw-semibold">Unit</label>
-                                    <input name="Questions[${questionCount}].Unit" class="form-control" />
+                                    <select name="Questions[\${questionCount}].SyllabusUnitId" class="form-select">
+                                        <option value="">-- Select Unit --</option>
+                                        @if (ViewBag.SyllabusUnits != null)
+                                        {
+                                            @foreach (var u in (SelectList)ViewBag.SyllabusUnits)
+                                            {
+                                                <option value="@u.Value">@u.Text</option>
+                                            }
+                                        }
+                                    </select>
                                 </div>
                                 <div class="col-md-3">
-                                    <label class="form-label fw-semibold">Topic</label>
-                                    <input name="Questions[${questionCount}].Topic" class="form-control" />
-                                </div>
-                                <div class="col-md-6">
                                     <label class="form-label fw-semibold">BT Level</label>
                                     <select name="Questions[${questionCount}].BTLevel" class="form-select">
                                         <option value="">Select BT Level</option>
@@ -191,7 +198,7 @@
                                         <option value="BT6">BT6 - Create</option>
                                     </select>
                                 </div>
-                                <div class="col-md-6">
+                                <div class="col-md-3">
                                     <label class="form-label fw-semibold">Difficulty</label>
                                     <select name="Questions[${questionCount}].Difficulty" class="form-select">
                                         <option value="">Select Difficulty</option>
@@ -200,10 +207,14 @@
                                         <option value="Hard">Hard</option>
                                     </select>
                                 </div>
-                                <div class="col-12">
-                                    <label class="form-label fw-semibold">Question Text</label>
-                                    <textarea name="Questions[${questionCount}].QuestionText" class="form-control" rows="3"></textarea>
-                                </div>
+                                 <div class="col-12">
+                                     <label class="form-label fw-semibold">Question Text</label>
+                                     <textarea name="Questions[${questionCount}].QuestionText" class="form-control" rows="3"></textarea>
+                                 </div>
+                                 <div class="col-12">
+                                     <label class="form-label fw-semibold">Upload Diagram Image</label>
+                                     <input name="Questions[${questionCount}].DiagramFile" type="file" class="form-control" accept="image/*" />
+                                 </div>
                                 
                                 <div class="mcq-options col-12" style="display: none;">
                                     <h6 class="fw-bold mb-3">MCQ Options</h6>

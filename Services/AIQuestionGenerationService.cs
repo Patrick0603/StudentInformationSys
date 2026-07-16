@@ -33,7 +33,9 @@ namespace StudentInformationSys.Services
             string? btLevel = null, 
             string? difficulty = null, 
             int? marks = null,
-            List<string>? avoidQuestions = null)
+            List<string>? avoidQuestions = null,
+            string? syllabusUnitInfo = null,
+            bool generateDiagramQuestions = false)
         {
             if (string.IsNullOrWhiteSpace(_apiKey))
             {
@@ -52,8 +54,13 @@ namespace StudentInformationSys.Services
             var topicConstraint = !string.IsNullOrEmpty(topic) ? $"The questions MUST be focused specifically on the topic: '{topic}'." : "";
             var btConstraint = !string.IsNullOrEmpty(btLevel) ? $"The questions MUST be at Bloom's Taxonomy Level: '{btLevel}'." : "";
             var difficultyConstraint = !string.IsNullOrEmpty(difficulty) ? $"The questions MUST have a difficulty level: '{difficulty}'." : "";
+            var unitConstraint = !string.IsNullOrEmpty(syllabusUnitInfo) ? $"The questions MUST be focused specifically on the syllabus unit: '{syllabusUnitInfo}'." : "";
             var avoidPrompt = (avoidQuestions != null && avoidQuestions.Any())
                 ? "You MUST NOT generate any questions similar to the following existing questions:\n" + string.Join("\n", avoidQuestions.Select(q => $"- {q}"))
+                : "";
+
+            var diagramPrompt = generateDiagramQuestions 
+                ? "IMPORTANT: The questions MUST be diagram-based. This means the question text MUST refer to a diagram or visual illustration (e.g., 'In the circuit diagram shown below...', 'Based on the tree structure diagram...', 'Given the flow diagram...'). You MUST also provide a detailed description of what the diagram should show in the 'diagramPrompt' field."
                 : "";
 
             var prompt = $@"
@@ -61,7 +68,9 @@ You are an expert academic evaluator. Extract or generate exactly {numQuestions}
 {topicConstraint}
 {btConstraint}
 {difficultyConstraint}
+{unitConstraint}
 {avoidPrompt}
+{diagramPrompt}
 
 You MUST output a single JSON object with a key named ""questions"" containing an array of question objects.
 Do not wrap your JSON in ```json markdown formatting. Output raw JSON.
@@ -70,15 +79,15 @@ Each question object must adhere to this JSON format:
 {{
   ""questionType"": ""MCQ"" or ""Text"",
   ""unit"": ""Unit name or number"",
-  ""topic"": ""Specific topic name"",
   ""btLevel"": ""BT1"", ""BT2"", ""BT3"", ""BT4"", ""BT5"", or ""BT6"" (Bloom's Taxonomy level),
   ""difficulty"": ""Easy"", ""Medium"", or ""Hard"",
-  ""questionText"": ""The actual text of the question"",
+  ""questionText"": ""The actual text of the question (must refer to the diagram if diagram-based)"",
   ""option1"": ""Option A content (only for MCQ)"",
   ""option2"": ""Option B content (only for MCQ)"",
   ""option3"": ""Option C content (only for MCQ)"",
   ""option4"": ""Option D content (only for MCQ)"",
-  ""correctOption"": integer (1, 2, 3, or 4 for MCQ, null or omitted for Text)
+  ""correctOption"": integer (1, 2, 3, or 4 for MCQ, null or omitted for Text),
+  ""diagramPrompt"": ""Detailed description of what the diagram should show (only if diagram-based, otherwise null)""
 }}
 
 Here is the source text to generate questions from:
@@ -96,7 +105,9 @@ Here is the source text to generate questions from:
             string difficulty, 
             int numQuestions, 
             string questionType,
-            List<string>? avoidQuestions = null)
+            List<string>? avoidQuestions = null,
+            string? syllabusUnitInfo = null,
+            bool generateDiagramQuestions = false)
         {
             if (string.IsNullOrWhiteSpace(_apiKey))
             {
@@ -112,13 +123,20 @@ Here is the source text to generate questions from:
                 _ => "multiple-choice questions (MCQ) and descriptive text questions (Text)"
             };
 
+            var unitConstraint = !string.IsNullOrEmpty(syllabusUnitInfo) ? $"The questions MUST be focused specifically on the syllabus unit: '{syllabusUnitInfo}'." : "";
             var avoidPrompt = (avoidQuestions != null && avoidQuestions.Any())
                 ? "You MUST NOT generate any questions similar to the following existing questions:\n" + string.Join("\n", avoidQuestions.Select(q => $"- {q}"))
                 : "";
 
+            var diagramPrompt = generateDiagramQuestions 
+                ? "IMPORTANT: The questions MUST be diagram-based. This means the question text MUST refer to a diagram or visual illustration (e.g., 'In the circuit diagram shown below...', 'Based on the tree structure diagram...', 'Given the flow diagram...'). You MUST also provide a detailed description of what the diagram should show in the 'diagramPrompt' field."
+                : "";
+
             var prompt = $@"
 You are an expert academic evaluator. Generate exactly {numQuestions} {typePrompt} on the topic '{topic}' at Bloom's Taxonomy level '{btLevel}', with difficulty '{difficulty}'.
+{unitConstraint}
 {avoidPrompt}
+{diagramPrompt}
 
 You MUST output a single JSON object with a key named ""questions"" containing an array of question objects.
 Do not wrap your JSON in ```json markdown formatting. Output raw JSON.
@@ -127,15 +145,15 @@ Each question object must adhere to this JSON format:
 {{
   ""questionType"": ""MCQ"" or ""Text"",
   ""unit"": ""Unit name or number"",
-  ""topic"": ""{topic}"",
   ""btLevel"": ""{btLevel}"",
   ""difficulty"": ""{difficulty}"",
-  ""questionText"": ""The actual text of the question"",
+  ""questionText"": ""The actual text of the question (must refer to the diagram if diagram-based)"",
   ""option1"": ""Option A content (only for MCQ)"",
   ""option2"": ""Option B content (only for MCQ)"",
   ""option3"": ""Option C content (only for MCQ)"",
   ""option4"": ""Option D content (only for MCQ)"",
-  ""correctOption"": integer (1, 2, 3, or 4 for MCQ, null or omitted for Text)
+  ""correctOption"": integer (1, 2, 3, or 4 for MCQ, null or omitted for Text),
+  ""diagramPrompt"": ""Detailed description of what the diagram should show (only if diagram-based, otherwise null)""
 }}
 ";
 

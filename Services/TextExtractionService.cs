@@ -53,9 +53,18 @@ namespace StudentInformationSys.Services
             {
                 using (var pdfDocument = PdfDocument.Open(stream))
                 {
-                    var pagesText = pdfDocument.GetPages().Select(p => p.Text);
-                    return string.Join(" ", pagesText);
+                    var pagesText = pdfDocument.GetPages().Select(p => p.Text).ToList();
+                    var combinedText = string.Join("\n", pagesText);
+                    if (string.IsNullOrWhiteSpace(combinedText))
+                    {
+                        throw new InvalidOperationException("This PDF appears to be scanned or image-only. OCR is required to extract text.");
+                    }
+                    return combinedText;
                 }
+            }
+            catch (InvalidOperationException)
+            {
+                throw;
             }
             catch (Exception ex)
             {
@@ -75,8 +84,9 @@ namespace StudentInformationSys.Services
                     {
                         var doc = XDocument.Load(entryStream);
                         XNamespace w = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
-                        var textNodes = doc.Descendants(w + "t");
-                        return string.Join(" ", textNodes.Select(t => t.Value));
+                        var paragraphs = doc.Descendants(w + "p");
+                        var pTexts = paragraphs.Select(p => string.Concat(p.Descendants(w + "t").Select(t => t.Value))).Where(txt => !string.IsNullOrEmpty(txt));
+                        return string.Join("\n", pTexts);
                     }
                 }
             }

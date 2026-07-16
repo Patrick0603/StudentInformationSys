@@ -20,17 +20,26 @@ namespace StudentInformationSys.Controllers
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly PaperGenerationService _generationService;
+        private readonly QuestionSelectionService _selectionService;
         private readonly IWebHostEnvironment _env;
+
+        public class ShuffleQuestionRequest
+        {
+            public int PaperId { get; set; }
+            public int QuestionId { get; set; }
+        }
 
         public QuestionPaperController(
             ApplicationDbContext context,
             UserManager<ApplicationUser> userManager,
             PaperGenerationService generationService,
+            QuestionSelectionService selectionService,
             IWebHostEnvironment env)
         {
             _context = context;
             _userManager = userManager;
             _generationService = generationService;
+            _selectionService = selectionService;
             _env = env;
         }
 
@@ -100,7 +109,7 @@ namespace StudentInformationSys.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(int patternId, int academicYearId, string paperName, string examDateString, string? regulation)
+        public async Task<IActionResult> Create(int patternId, int academicYearId, string paperName, string examDateString, string? regulation, int numberOfSets = 1)
         {
             if (patternId == 0)
             {
@@ -124,16 +133,43 @@ namespace StudentInformationSys.Controllers
                 try
                 {
                     var userId = _userManager.GetUserId(User);
-                    var generatedPaper = await _generationService.GeneratePaperAsync(
-                        patternId,
-                        academicYearId,
-                        paperName,
-                        examDateString,
-                        regulation,
-                        userId ?? "");
+                    GeneratedPaper? lastGeneratedPaper = null;
 
-                    TempData["Success"] = "Question Paper generated successfully.";
-                    return RedirectToAction(nameof(Details), new { id = generatedPaper.Id });
+                    if (numberOfSets <= 1)
+                    {
+                        lastGeneratedPaper = await _generationService.GeneratePaperAsync(
+                            patternId,
+                            academicYearId,
+                            paperName,
+                            examDateString,
+                            regulation,
+                            userId ?? "");
+                    }
+                    else
+                    {
+                        for (int i = 0; i < numberOfSets; i++)
+                        {
+                            char setLetter = (char)('A' + i);
+                            lastGeneratedPaper = await _generationService.GeneratePaperAsync(
+                                patternId,
+                                academicYearId,
+                                paperName,
+                                examDateString,
+                                regulation,
+                                userId ?? "",
+                                setLetter.ToString());
+                        }
+                    }
+
+                    TempData["Success"] = numberOfSets > 1
+                        ? $"{numberOfSets} sets of Question Papers generated successfully."
+                        : "Question Paper generated successfully.";
+
+                    if (numberOfSets > 1)
+                    {
+                        return RedirectToAction(nameof(Index));
+                    }
+                    return RedirectToAction(nameof(Details), new { id = lastGeneratedPaper!.Id });
                 }
                 catch (Exception ex)
                 {
@@ -205,6 +241,137 @@ namespace StudentInformationSys.Controllers
                 "Id", 
                 "Name", 
                 selectedYearId);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAlternativeQuestions(int paperId, int questionId)
+        {
+            var paper = await _context.GeneratedPapers
+                .Include(p => p.Questions)
+                .FirstOrDefaultAsync(p => p.Id == paperId);
+
+            if (paper == null) return NotFound("Generated paper not found.");
+
+            var generatedQuestion = paper.Questions.FirstOrDefault(q => q.QuestionId == questionId);
+            if (generatedQuestion == null) return NotFound("Question not found in this generated paper.");
+
+            var pattern = await _context.PaperPatterns
+                .Include(p => p.Sections)
+                .FirstOrDefaultAsync(p => p.Id == paper.PatternId);
+
+            if (pattern == null) return NotFound("Associated paper pattern not found.");
+
+            var sectionRule = pattern.Sections.FirstOrDefault(s => s.SectionName == generatedQuestion.Section);
+            if (sectionRule == null) return NotFound("Section rule not found.");
+
+            var currentQuestionIds = paper.Questions.Select(q => q.QuestionId).ToList();
+
+            var matchingQuestions = await _selectionService.GetMatchingCandidatesAsync(
+                paper.SubjectId,
+                sectionRule,
+                currentQuestionIds);
+
+            var result = matchingQuestions.Select(q => new
+            {
+                questionId = q.QuestionId,
+                questionText = q.QuestionText,
+                difficulty = q.Difficulty,
+                btLevel = q.BTLevel
+            }).ToList();
+
+            return Json(result);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ShuffleQuestion(int paperId, int questionId)
+        {
+            var paper = await _context.GeneratedPapers
+                .Include(p => p.Questions)
+                .FirstOrDefaultAsync(p => p.Id == paperId);
+
+            if (paper == null) return NotFound("Generated paper not found.");
+
+            var generatedQuestion = paper.Questions.FirstOrDefault(q => q.QuestionId == questionId);
+            if (generatedQuestion == null) return NotFound("Question not found in this generated paper.");
+
+            var pattern = await _context.PaperPatterns
+                .Include(p => p.Sections)
+                .FirstOrDefaultAsync(p => p.Id == paper.PatternId);
+
+            if (pattern == null) return NotFound("Associated paper pattern not found.");
+
+            var sectionRule = pattern.Sections.FirstOrDefault(s => s.SectionName == generatedQuestion.Section);
+            if (sectionRule == null) return NotFound("Section rule not found.");
+
+            var currentQuestionIds = paper.Questions.Select(q => q.QuestionId).ToList();
+
+            var matchingQuestions = await _selectionService.GetMatchingCandidatesAsync(
+                paper.SubjectId,
+                sectionRule,
+                currentQuestionIds);
+
+            if (!matchingQuestions.Any())
+            {
+                TempData["Error"] = "No alternative questions found in the question bank matching this section's criteria.";
+                return RedirectToAction(nameof(Details), new { id = paperId });
+            }
+
+            var random = new Random();
+            var newQuestion = matchingQuestions[random.Next(matchingQuestions.Count)];
+
+            _context.GeneratedPaperQuestions.Remove(generatedQuestion);
+            await _context.SaveChangesAsync();
+
+            _context.GeneratedPaperQuestions.Add(new GeneratedPaperQuestion
+            {
+                GeneratedPaperId = paperId,
+                QuestionId = newQuestion.QuestionId,
+                Section = generatedQuestion.Section,
+                DisplayOrder = generatedQuestion.DisplayOrder,
+                MarksPerQuestion = generatedQuestion.MarksPerQuestion
+            });
+            await _context.SaveChangesAsync();
+
+            await _generationService.RegeneratePaperPdfAsync(paperId);
+
+            TempData["Success"] = "Question shuffled successfully.";
+            return RedirectToAction(nameof(Details), new { id = paperId });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangeQuestion(int paperId, int oldQuestionId, int newQuestionId)
+        {
+            var paper = await _context.GeneratedPapers
+                .Include(p => p.Questions)
+                .FirstOrDefaultAsync(p => p.Id == paperId);
+
+            if (paper == null) return NotFound("Generated paper not found.");
+
+            var generatedQuestion = paper.Questions.FirstOrDefault(q => q.QuestionId == oldQuestionId);
+            if (generatedQuestion == null) return NotFound("Question not found in this generated paper.");
+
+            var newQuestionExists = await _context.Questions.AnyAsync(q => q.QuestionId == newQuestionId);
+            if (!newQuestionExists) return NotFound("The replacement question does not exist.");
+
+            _context.GeneratedPaperQuestions.Remove(generatedQuestion);
+            await _context.SaveChangesAsync();
+
+            _context.GeneratedPaperQuestions.Add(new GeneratedPaperQuestion
+            {
+                GeneratedPaperId = paperId,
+                QuestionId = newQuestionId,
+                Section = generatedQuestion.Section,
+                DisplayOrder = generatedQuestion.DisplayOrder,
+                MarksPerQuestion = generatedQuestion.MarksPerQuestion
+            });
+            await _context.SaveChangesAsync();
+
+            await _generationService.RegeneratePaperPdfAsync(paperId);
+
+            TempData["Success"] = "Question replaced successfully.";
+            return RedirectToAction(nameof(Details), new { id = paperId });
         }
     }
 }

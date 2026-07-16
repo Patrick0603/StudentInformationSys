@@ -38,6 +38,9 @@ namespace StudentInformationSys.Models
 
         public string? ExamDateString { get; set; }
 
+        [StringLength(50)]
+        public string? SetName { get; set; }
+
         public DateTime GeneratedDate { get; set; } = DateTime.Now;
 
         public string? GeneratedById { get; set; }

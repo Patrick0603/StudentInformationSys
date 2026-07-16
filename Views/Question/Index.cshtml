@@ -37,7 +37,7 @@
     <div class="card-body p-3">
         <form asp-action="Index" method="get" class="row g-2 mb-2">
             <input type="hidden" name="questionBankId" value="@ViewBag.QuestionBank?.QuestionBankId" />
-            <div class="col-md-5">
+            <div class="col-md-3">
                 <input type="text" name="searchTerm" class="form-control form-control-sm" placeholder="Search questions..." value="@ViewBag.SearchTerm" />
             </div>
             <div class="col-md-2">
@@ -51,6 +51,11 @@
                 </select>
             </div>
             <div class="col-md-3">
+                <select name="syllabusUnitId" class="form-select form-select-sm" asp-items="ViewBag.SyllabusUnits">
+                    <option value="">All Units</option>
+                </select>
+            </div>
+            <div class="col-md-2">
                 <button type="submit" class="btn btn-secondary btn-sm w-100">Filter</button>
             </div>
         </form>
@@ -78,7 +83,6 @@
                         <th>Type</th>
                         <th>Question</th>
                         <th>Unit</th>
-                        <th>Topic</th>
                         <th>BT Level</th>
                         <th>Difficulty</th>
                         <th>Actions</th>
@@ -90,7 +94,15 @@
                         <tr>
                             <td><span class="badge @(item.QuestionType == "MCQ" ? "bg-primary" : "bg-secondary")">@item.QuestionType</span></td>
                             <td>
-                                <div class="text-truncate" style="max-width: 300px;">@item.QuestionText</div>
+                                <div class="d-flex align-items-center gap-2">
+                                    @if (!string.IsNullOrEmpty(item.DiagramPath))
+                                    {
+                                        <span class="badge bg-light text-primary border border-primary px-2 py-1" style="font-size: 0.7rem;" title="Contains Diagram">
+                                            <i class="bi bi-image me-1"></i>Diagram
+                                        </span>
+                                    }
+                                    <div class="text-truncate" style="max-width: 300px;" title="@item.QuestionText">@item.QuestionText</div>
+                                </div>
                                 @if (item.QuestionType == "MCQ")
                                 {
                                     <div class="small text-muted mt-1">
@@ -101,8 +113,21 @@
                                     </div>
                                 }
                             </td>
-                            <td>@(item.Unit ?? "—")</td>
-                            <td>@(item.Topic ?? "—")</td>
+                            <td>
+                                @if (item.SyllabusUnit != null)
+                                {
+                                    <span class="fw-semibold text-dark">Unit @item.SyllabusUnit.UnitNumber</span>
+                                    <small class="d-block text-muted text-truncate" style="max-width: 150px;" title="@item.SyllabusUnit.Title">@item.SyllabusUnit.Title</small>
+                                }
+                                else if (!string.IsNullOrEmpty(item.Unit))
+                                {
+                                    <span class="badge bg-warning text-dark" title="Unmapped legacy text unit value">@item.Unit (Legacy)</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
                             <td><span class="badge bg-info">@item.BTLevel</span></td>
                             <td><span class="badge @(item.Difficulty == "Easy" ? "bg-success" : item.Difficulty == "Medium" ? "bg-warning" : "bg-danger")">@item.Difficulty</span></td>
                             <td>

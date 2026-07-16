@@ -1,0 +1,480 @@
+@model StudentInformationSys.Models.QuestionPaperTemplate
+@{
+    ViewData["Title"] = "Configure Template settings";
+    var college = (StudentInformationSys.Models.College)ViewBag.College;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h4 class="fw-bold mb-0"><i class="bi bi-gear-fill me-2 text-warning"></i>Customize Question Paper Template</h4>
+        <small class="text-muted">Configuring print-ready examination layout template.</small>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="row g-4">
+    <!-- Settings Form -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-dark text-white py-3">
+                <h6 class="fw-bold mb-0"><i class="bi bi-sliders me-2 text-warning"></i>Layout & Header Settings</h6>
+            </div>
+            <div class="card-body">
+                <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="CollegeId" />
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="LogoPath" />
+
+                    <!-- Section: Institution & Branding -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-primary border-bottom pb-2 mb-3">Institution & Branding</h6>
+                        
+                        <div class="mb-3">
+                            <label asp-for="CollegeDisplayName" class="form-label fw-semibold">College Display Name</label>
+                            <input asp-for="CollegeDisplayName" class="form-control" placeholder="e.g. Acme Institute of Technology" id="inputCollegeName" />
+                            <span asp-validation-for="CollegeDisplayName" class="text-danger"></span>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-12">
+                                <label class="form-label fw-semibold">College Logo Image</label>
+                                <input type="file" name="logoFile" class="form-control" id="inputLogoFile" accept="image/*" />
+                                <small class="text-muted">Recommended: Square format (PNG/JPG) under 2MB.</small>
+                                @if (!string.IsNullOrEmpty(Model.LogoPath))
+                                {
+                                    <div class="mt-2 d-flex align-items-center gap-2" id="logoPreviewContainer">
+                                        <img src="@Model.LogoPath" alt="Logo" class="img-thumbnail" style="max-height: 50px;" id="logoPreviewImg" />
+                                        <span class="text-success small"><i class="bi bi-check-circle-fill"></i> Logo uploaded</span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label asp-for="LogoPosition" class="form-label fw-semibold">Logo Position</label>
+                                <select asp-for="LogoPosition" class="form-select" id="selectLogoPosition">
+                                    <option value="Left">Left</option>
+                                    <option value="Center">Center</option>
+                                    <option value="Right">Right</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="LogoWidth" class="form-label fw-semibold">Width (px)</label>
+                                <input asp-for="LogoWidth" type="number" class="form-control" min="30" max="200" id="inputLogoWidth" />
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="LogoHeight" class="form-label fw-semibold">Height (px)</label>
+                                <input asp-for="LogoHeight" type="number" class="form-control" min="30" max="200" id="inputLogoHeight" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Typography & Layout -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-primary border-bottom pb-2 mb-3">Typography & Layout</h6>
+                        
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="HeaderFontSize" class="form-label fw-semibold">Header Base Font (pt)</label>
+                                <input asp-for="HeaderFontSize" type="number" class="form-control" min="10" max="24" id="inputHeaderFont" />
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="BodyFontSize" class="form-label fw-semibold">Body Font Size (pt)</label>
+                                <input asp-for="BodyFontSize" type="number" class="form-control" min="8" max="16" id="inputBodyFont" />
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label asp-for="SpacingMultiplier" class="form-label fw-semibold">Spacing Ratio</label>
+                                <select asp-for="SpacingMultiplier" class="form-select" id="selectSpacing">
+                                    <option value="0.8">0.8 (Tight)</option>
+                                    <option value="1.0">1.0 (Normal)</option>
+                                    <option value="1.2">1.2 (Loose)</option>
+                                    <option value="1.4">1.4 (Extra Spaced)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="TextAlignment" class="form-label fw-semibold">Header Alignment</label>
+                                <select asp-for="TextAlignment" class="form-select" id="selectTextAlignment">
+                                    <option value="Left">Left</option>
+                                    <option value="Center">Center</option>
+                                    <option value="Right">Right</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="DividerStyle" class="form-label fw-semibold">Divider Style</label>
+                                <select asp-for="DividerStyle" class="form-select" id="selectDividerStyle">
+                                    <option value="Solid">Solid</option>
+                                    <option value="Dotted">Dotted</option>
+                                    <option value="None">None</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Headers, Footers, and Toggles -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-primary border-bottom pb-2 mb-3">Custom Header Texts & Toggles</h6>
+                        
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="HeaderLeftText" class="form-label fw-semibold">Top Left Exam Code</label>
+                                <input asp-for="HeaderLeftText" class="form-control" placeholder="e.g. P-8085" id="inputHeaderLeft" />
+                                <small class="text-muted">Displays below question count on the top-left.</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="HeaderRightText" class="form-label fw-semibold">Top Center Paper Code</label>
+                                <input asp-for="HeaderRightText" class="form-control" placeholder="e.g. [6129]-121" id="inputHeaderRight" />
+                                <small class="text-muted">Displays bolded at the top of the university header.</small>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="FooterText" class="form-label fw-semibold">Custom Footer Text</label>
+                            <input asp-for="FooterText" class="form-control" placeholder="e.g. Confidential - For Internal Use Only" id="inputFooterText" />
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-check form-switch mt-2">
+                                    <input asp-for="ShowPageNumbers" class="form-check-input" type="checkbox" id="checkShowPageNum" />
+                                    <label asp-for="ShowPageNumbers" class="form-check-label fw-semibold">Show Page Numbers</label>
+                                </div>
+                                <small class="text-muted d-block ms-4">Displays 'Page X of Y' in footer.</small>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check form-switch mt-2">
+                                    <input asp-for="ShowMetadataLabels" class="form-check-input" type="checkbox" id="checkShowMetadata" />
+                                    <label asp-for="ShowMetadataLabels" class="form-check-label fw-semibold">Show Metadata Labels</label>
+                                </div>
+                                <small class="text-muted d-block ms-4">Show 'Seat No.', 'Questions count', 'Pages count'.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Instructions -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-primary border-bottom pb-2 mb-3">Instructions to the Candidates</h6>
+                        
+                        <div class="mb-3">
+                            <label asp-for="Instructions" class="form-label fw-semibold">Exam Instructions (One per line)</label>
+                            <textarea asp-for="Instructions" class="form-control" rows="6" placeholder="1) All questions are compulsory.&#10;2) All questions carry equal marks.&#10;3) Figures to the right indicate full marks." id="inputInstructions"></textarea>
+                            <span asp-validation-for="Instructions" class="text-danger"></span>
+                            <small class="text-muted">Enter numbered/custom instructions. If left blank, default standard academic instructions will be used.</small>
+                        </div>
+                    </div>
+
+                    <div class="text-end pt-3 border-top mt-3">
+                        <button type="submit" class="btn btn-warning fw-bold px-4"><i class="bi bi-save me-1"></i>Save Template Settings</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Preview Panel -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm sticky-top" style="top: 20px; z-index: 1000;">
+            <div class="card-header bg-dark text-white py-3">
+                <h6 class="fw-bold mb-0"><i class="bi bi-eye-fill me-2 text-info"></i>Live Interactive Preview (Page 1 Header Only)</h6>
+            </div>
+            <div class="card-body bg-light overflow-auto" style="max-height: calc(100vh - 120px);">
+                
+                <!-- Mock Page -->
+                <div class="bg-white p-4 border shadow-sm mx-auto position-relative" style="width: 100%; min-height: 480px; max-width: 595px; border-radius: 4px; font-family: 'Times New Roman', Times, serif; color: black; line-height: 1.2;">
+                    
+                    <!-- Top Row -->
+                    <div class="d-flex justify-content-between mb-3" style="font-size: 0.85rem;">
+                        <div>
+                            <div id="previewQCountContainer">Total No. of Questions : <span id="previewQCount">5</span></div>
+                            <div class="fw-bold" id="previewHeaderLeft">@Model.HeaderLeftText</div>
+                        </div>
+                        <div class="text-end" id="previewSeatNoPagesContainer">
+                            <div class="d-flex align-items-center justify-content-end gap-1">
+                                <span>SEAT No. :</span>
+                                <div style="border: 1px solid black; width: 80px; height: 16px;"></div>
+                            </div>
+                            <div class="mt-1" style="font-size: 0.8rem;">[Total No. of Pages : 2]</div>
+                        </div>
+                    </div>
+
+                    <!-- University Header Container -->
+                    <div class="mb-3 d-flex align-items-center gap-3" id="previewHeaderContainer">
+                        <!-- Left Logo -->
+                        <div id="previewLogoLeft" style="display: none;">
+                            <img src="@Model.LogoPath" alt="Logo" style="max-width: 100%; height: auto;" id="previewLogoImgLeft" />
+                        </div>
+
+                        <!-- Header Texts Column -->
+                        <div class="flex-grow-1" id="previewHeaderTexts" style="text-align: center;">
+                            <!-- Center Logo (if position is Center) -->
+                            <div id="previewLogoCenter" class="mb-2" style="display: none; text-align: center;">
+                                <img src="@Model.LogoPath" alt="Logo" style="max-width: 100%; height: auto; display: inline-block;" id="previewLogoImgCenter" />
+                            </div>
+
+                            <div class="fw-bold" id="previewHeaderRight" style="font-size: 1.05rem;">@(string.IsNullOrEmpty(Model.HeaderRightText) ? "[6129]-121" : Model.HeaderRightText)</div>
+                            <div class="fw-bold" style="font-size: 0.95rem;">M.A. (Part-I)</div>
+                            <div class="fw-bold text-uppercase" style="font-size: 1.05rem; letter-spacing: 0.5px;">ENGLISH</div>
+                            <div class="fw-bold" style="font-size: 0.95rem;">10601 : English Literature from 1550 to 1798</div>
+                            <div style="font-size: 0.85rem;">(Semester - I)</div>
+                        </div>
+
+                        <!-- Right Logo -->
+                        <div id="previewLogoRight" style="display: none;">
+                            <img src="@Model.LogoPath" alt="Logo" style="max-width: 100%; height: auto;" id="previewLogoImgRight" />
+                        </div>
+                    </div>
+
+                    <!-- Time & Marks Row -->
+                    <div class="d-flex justify-content-between fw-bold fst-italic mb-3" id="previewTimeMarksRow" style="font-size: 0.9rem; border-top: 1px solid black; border-bottom: 1px solid black; padding: 4px 0;">
+                        <div id="previewTime">Time : 3 Hours</div>
+                        <div id="previewMarks">Max. Marks : 50</div>
+                    </div>
+
+                    <!-- Instructions Section -->
+                    <div id="previewInstructionsSection" style="font-size: 0.85rem; line-height: 1.3;" class="mb-3">
+                        <div class="fw-bold mb-1">Instructions to the candidates :</div>
+                        <div id="previewInstructionsList" class="ps-2">
+                            <!-- Generated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Sample Question Spacer -->
+                    <div class="text-center text-muted py-4 my-2 border bg-light rounded" style="font-size: 0.75rem; border-style: dotted !important; font-family: sans-serif;">
+                        Question Content Starts Here (Body Font Size: <span id="lblBodyFont">@Model.BodyFontSize</span>pt)
+                    </div>
+
+                    <!-- Mock Footer -->
+                    <div class="position-absolute bottom-0 start-0 end-0 px-4 py-2 border-top d-flex justify-content-between text-muted" style="font-size: 0.75rem; border-color: #eee !important; font-family: sans-serif;">
+                        <span id="previewFooterText">@(Model.FooterText ?? "Generated Automatically")</span>
+                        <span id="previewPageNum" class="@(Model.ShowPageNumbers ? "" : "d-none")">Page 1 of 1</span>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Elements
+            const inputBodyFont = $('#inputBodyFont');
+            const selectSpacing = $('#selectSpacing');
+            const inputHeaderLeft = $('#inputHeaderLeft');
+            const inputHeaderRight = $('#inputHeaderRight');
+            const inputFooterText = $('#inputFooterText');
+            const checkShowPageNum = $('#checkShowPageNum');
+            const inputInstructions = $('#inputInstructions');
+
+            // Newly added inputs
+            const inputCollegeName = $('#inputCollegeName');
+            const inputLogoFile = $('#inputLogoFile');
+            const selectLogoPosition = $('#selectLogoPosition');
+            const inputLogoWidth = $('#inputLogoWidth');
+            const inputLogoHeight = $('#inputLogoHeight');
+            const selectTextAlignment = $('#selectTextAlignment');
+            const selectDividerStyle = $('#selectDividerStyle');
+            const checkShowMetadata = $('#checkShowMetadata');
+            const inputHeaderFont = $('#inputHeaderFont');
+
+            // Preview Targets
+            const previewHeaderLeft = $('#previewHeaderLeft');
+            const previewHeaderRight = $('#previewHeaderRight');
+            const lblBodyFont = $('#lblBodyFont');
+            const previewFooterText = $('#previewFooterText');
+            const previewPageNum = $('#previewPageNum');
+            const previewInstructionsList = $('#previewInstructionsList');
+
+            // New Preview Targets
+            const previewCollegeName = $('#previewCollegeName');
+            const previewHeaderTexts = $('#previewHeaderTexts');
+            const previewLogoLeft = $('#previewLogoLeft');
+            const previewLogoCenter = $('#previewLogoCenter');
+            const previewLogoRight = $('#previewLogoRight');
+            const previewLogoImgLeft = $('#previewLogoImgLeft');
+            const previewLogoImgCenter = $('#previewLogoImgCenter');
+            const previewLogoImgRight = $('#previewLogoImgRight');
+            const previewQCountContainer = $('#previewQCountContainer');
+            const previewSeatNoPagesContainer = $('#previewSeatNoPagesContainer');
+            const previewTimeMarksRow = $('#previewTimeMarksRow');
+            const previewTime = $('#previewTime');
+            const previewMarks = $('#previewMarks');
+
+            const defaultInstructions = [
+                "All questions are compulsory.",
+                "All questions carry equal marks.",
+                "Figures to the right indicate full marks.",
+                "Assume suitable data wherever necessary.",
+                "Use of calculator is permitted if applicable."
+            ];
+
+            let logoBase64 = "@(string.IsNullOrEmpty(Model.LogoPath) ? "" : Model.LogoPath)"; // Default to existing logo path
+
+            // File reader for logo
+            inputLogoFile.on('change', function (e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function (event) {
+                        logoBase64 = event.target.result;
+                        updatePreview();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            function updatePreview() {
+                // Headers & Footers
+                previewHeaderLeft.text(inputHeaderLeft.val() || "P-8085");
+                previewHeaderRight.text(inputHeaderRight.val() || "[6129]-121");
+                previewFooterText.text(inputFooterText.val() || "Generated Automatically");
+
+                // Font Sizes
+                const bodySizeVal = parseInt(inputBodyFont.val()) || 11;
+                lblBodyFont.text(bodySizeVal);
+
+                const headerSizeVal = parseInt(inputHeaderFont.val()) || 14;
+
+                // Scale header texts preview dynamically based on header font size
+                previewHeaderRight.css('font-size', (headerSizeVal - 2) + 'px');
+                
+                // Scale other header texts relative to base header font size
+                previewHeaderTexts.find('div').not('#previewHeaderRight, #previewLogoCenter').css('font-size', (headerSizeVal - 3) + 'px');
+                previewHeaderTexts.find('div:last-child').css('font-size', (headerSizeVal - 4) + 'px');
+
+                // Toggles
+                if (checkShowPageNum.is(':checked')) {
+                    previewPageNum.removeClass('d-none');
+                } else {
+                    previewPageNum.addClass('d-none');
+                }
+
+                // Show Metadata Labels
+                const showMetadata = checkShowMetadata.is(':checked');
+                if (showMetadata) {
+                    previewQCountContainer.show();
+                    previewSeatNoPagesContainer.show();
+                    previewTime.text("Time : 3 Hours");
+                    previewMarks.text("Max. Marks : 50");
+                } else {
+                    previewQCountContainer.hide();
+                    previewSeatNoPagesContainer.hide();
+                    previewTime.text("3 Hours");
+                    previewMarks.text("50 Marks");
+                }
+
+                // Spacing Ratio / Margins preview
+                const spacingVal = parseFloat(selectSpacing.val()) || 1.0;
+                previewTimeMarksRow.css('padding', (4 * spacingVal) + 'px 0');
+
+                // Text Alignment
+                const alignVal = selectTextAlignment.val() || "Center";
+                let flexAlign = "center";
+                let textAlign = "center";
+                if (alignVal === "Left") {
+                    flexAlign = "flex-start";
+                    textAlign = "left";
+                } else if (alignVal === "Right") {
+                    flexAlign = "flex-end";
+                    textAlign = "right";
+                }
+                previewHeaderTexts.css('text-align', textAlign);
+                previewHeaderTexts.removeClass('d-flex flex-column align-items-start align-items-center align-items-end')
+                                   .addClass('d-flex flex-column align-items-' + flexAlign);
+
+                // Divider Style
+                const dividerVal = selectDividerStyle.val() || "Solid";
+                if (dividerVal === "Solid") {
+                    previewTimeMarksRow.css({
+                        'border-top': '1px solid black',
+                        'border-bottom': '1px solid black'
+                    });
+                } else if (dividerVal === "Dotted") {
+                    previewTimeMarksRow.css({
+                        'border-top': '1px dotted black',
+                        'border-bottom': '1px dotted black'
+                    });
+                } else {
+                    previewTimeMarksRow.css({
+                        'border-top': 'none',
+                        'border-bottom': 'none'
+                    });
+                }
+
+                // Logo Rendering & Position
+                previewLogoLeft.hide();
+                previewLogoCenter.hide();
+                previewLogoRight.hide();
+
+                if (logoBase64) {
+                    const widthVal = parseInt(inputLogoWidth.val()) || 60;
+                    const heightVal = parseInt(inputLogoHeight.val()) || 60;
+                    const positionVal = selectLogoPosition.val() || "Center";
+
+                    if (positionVal === "Left") {
+                        previewLogoImgLeft.attr('src', logoBase64).css({ 'width': widthVal + 'px', 'height': heightVal + 'px' });
+                        previewLogoLeft.show();
+                    } else if (positionVal === "Right") {
+                        previewLogoImgRight.attr('src', logoBase64).css({ 'width': widthVal + 'px', 'height': heightVal + 'px' });
+                        previewLogoRight.show();
+                    } else if (positionVal === "Center") {
+                        previewLogoImgCenter.attr('src', logoBase64).css({ 'width': widthVal + 'px', 'height': heightVal + 'px' });
+                        previewLogoCenter.show();
+                    }
+                }
+
+                // Instructions list rendering
+                const rawInstructions = inputInstructions.val().trim();
+                previewInstructionsList.empty();
+                
+                if (rawInstructions) {
+                    const lines = rawInstructions.split('\n');
+                    lines.forEach(function(line, idx) {
+                        const trimmed = line.trim();
+                        if (trimmed) {
+                            previewInstructionsList.append(`<div class="mb-1">${trimmed}</div>`);
+                        }
+                    });
+                } else {
+                    defaultInstructions.forEach(function(inst, idx) {
+                        previewInstructionsList.append(`<div class="mb-1">${idx + 1}) ${inst}</div>`);
+                    });
+                }
+            }
+
+            // Real-time Event Listeners
+            inputHeaderLeft.on('input', updatePreview);
+            inputHeaderRight.on('input', updatePreview);
+            inputFooterText.on('input', updatePreview);
+            inputBodyFont.on('input', updatePreview);
+            selectSpacing.on('change', updatePreview);
+            checkShowPageNum.on('change', updatePreview);
+            inputInstructions.on('input', updatePreview);
+
+            inputCollegeName.on('input', updatePreview);
+            selectLogoPosition.on('change', updatePreview);
+            inputLogoWidth.on('input', updatePreview);
+            inputLogoHeight.on('input', updatePreview);
+            selectTextAlignment.on('change', updatePreview);
+            selectDividerStyle.on('change', updatePreview);
+            checkShowMetadata.on('change', updatePreview);
+            inputHeaderFont.on('input', updatePreview);
+
+            // Initial Execution
+            updatePreview();
+        });
+    </script>
+}

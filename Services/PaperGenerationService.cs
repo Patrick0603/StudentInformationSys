@@ -35,7 +35,8 @@ namespace StudentInformationSys.Services
             string paperName, 
             string examDateString, 
             string? regulation,
-            string userId)
+            string userId,
+            string? setName = null)
         {
             // 1. Fetch pattern metadata
             var pattern = await _context.PaperPatterns
@@ -80,6 +81,7 @@ namespace StudentInformationSys.Services
             {
                 PatternId = pattern.Id,
                 PaperName = paperName,
+                SetName = setName,
                 SubjectId = pattern.SubjectId,
                 SemesterId = pattern.SemesterId,
                 AcademicYearId = academicYearId,
@@ -106,8 +108,10 @@ namespace StudentInformationSys.Services
             // 4. Stage 2: Render PDF
             string collegeName = pattern.Department?.College?.Name ?? "Institution Name";
             string departmentName = pattern.Department?.Name ?? "Faculty Name";
+            int collegeId = pattern.Department?.CollegeId ?? 0;
+            var template = await _context.QuestionPaperTemplates.FirstOrDefaultAsync(t => t.CollegeId == collegeId);
 
-            var pdfBytes = _pdfService.GenerateQuestionPaperPdf(generatedPaper, collegeName, departmentName);
+            var pdfBytes = _pdfService.GenerateQuestionPaperPdf(generatedPaper, collegeName, departmentName, template);
 
             // 5. Save file physically to wwwroot
             string relativeFolder = "/pdfs/generated_papers/";
@@ -117,7 +121,8 @@ namespace StudentInformationSys.Services
                 Directory.CreateDirectory(physicalFolder);
             }
 
-            string filename = $"qp_{pattern.Id}_{DateTime.Now:yyyyMMddHHmmss}_{Guid.NewGuid().ToString().Substring(0, 5)}.pdf";
+            string setPart = string.IsNullOrEmpty(setName) ? "" : $"_set_{setName}";
+            string filename = $"qp_{pattern.Id}_{DateTime.Now:yyyyMMddHHmmss}{setPart}_{Guid.NewGuid().ToString().Substring(0, 5)}.pdf";
             string physicalPath = Path.Combine(physicalFolder, filename);
 
             await File.WriteAllBytesAsync(physicalPath, pdfBytes);
@@ -138,6 +143,37 @@ namespace StudentInformationSys.Services
             await _context.SaveChangesAsync();
 
             return generatedPaper;
+        }
+
+        public async Task RegeneratePaperPdfAsync(int paperId)
+        {
+            var paper = await _context.GeneratedPapers
+                .Include(g => g.Pattern).ThenInclude(p => p.Sections)
+                .Include(g => g.Subject).ThenInclude(s => s.Course).ThenInclude(c => c.Department).ThenInclude(d => d.College)
+                .Include(g => g.Semester)
+                .Include(g => g.AcademicYear)
+                .Include(g => g.Questions).ThenInclude(q => q.Question)
+                .FirstOrDefaultAsync(g => g.Id == paperId);
+
+            if (paper == null) return;
+
+            string collegeName = paper.Subject?.Department?.College?.Name ?? "Institution Name";
+            string departmentName = paper.Subject?.Department?.Name ?? "Faculty Name";
+            int collegeId = paper.Subject?.Department?.CollegeId ?? 0;
+            var template = await _context.QuestionPaperTemplates.FirstOrDefaultAsync(t => t.CollegeId == collegeId);
+
+            var pdfBytes = _pdfService.GenerateQuestionPaperPdf(paper, collegeName, departmentName, template);
+
+            string physicalFolder = Path.Combine(_env.WebRootPath, "pdfs", "generated_papers");
+            if (!Directory.Exists(physicalFolder))
+            {
+                Directory.CreateDirectory(physicalFolder);
+            }
+
+            string filename = Path.GetFileName(paper.PDFPath);
+            string physicalPath = Path.Combine(physicalFolder, filename);
+
+            await File.WriteAllBytesAsync(physicalPath, pdfBytes);
         }
     }
 }

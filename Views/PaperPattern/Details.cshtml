@@ -75,7 +75,8 @@
                     <thead>
                         <tr>
                             <th>Section Name</th>
-                            <th>Question Count</th>
+                            <th>Total Qs</th>
+                            <th>Attempt Qs</th>
                             <th>Marks Per Question</th>
                             <th>Total Section Marks</th>
                             <th>Question Type</th>
@@ -89,8 +90,9 @@
                             <tr>
                                 <td><strong>@sec.SectionName</strong></td>
                                 <td>@sec.QuestionCount</td>
+                                <td>@sec.AttemptQuestions</td>
                                 <td>@sec.MarksPerQuestion</td>
-                                <td><strong>@(sec.QuestionCount * sec.MarksPerQuestion) Marks</strong></td>
+                                <td><strong>@(sec.AttemptQuestions * sec.MarksPerQuestion) Marks</strong></td>
                                 <td>
                                     @if (sec.QuestionType == "MCQ")
                                     {
@@ -106,7 +108,22 @@
                                     }
                                 </td>
                                 <td>@(string.IsNullOrWhiteSpace(sec.BTLevelDistribution) ? "Any" : sec.BTLevelDistribution)</td>
-                                <td>@(string.IsNullOrWhiteSpace(sec.DifficultyDistribution) ? "Any" : sec.DifficultyDistribution)</td>
+                                <td>
+                                    @if (string.IsNullOrWhiteSpace(sec.DifficultyDistribution))
+                                    {
+                                        <span>Any</span>
+                                    }
+                                    else if (sec.DifficultyDistribution.Contains(":"))
+                                    {
+                                        var parts = sec.DifficultyDistribution.Split(',').Select(p => p.Trim().Split(':'));
+                                        var formattedParts = parts.Select(p => p.Length == 2 ? $"{p[0]}: {p[1]}%" : string.Join(":", p));
+                                        <span>@string.Join(", ", formattedParts)</span>
+                                    }
+                                    else
+                                    {
+                                        <span>@sec.DifficultyDistribution</span>
+                                    }
+                                </td>
                             </tr>
                         }
                     </tbody>

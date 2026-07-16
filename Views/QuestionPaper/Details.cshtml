@@ -26,7 +26,13 @@
         <!-- Header -->
         <div class="text-center mb-3">
             <h4 class="mb-1" style="font-weight: bold; font-size: 1.3rem;">@(Model.Subject?.Department?.College?.Name ?? "UNIVERSITY / COLLEGE NAME")</h4>
-            <h5 class="mb-1" style="font-weight: bold; font-size: 1.1rem; text-transform: uppercase;">@Model.PaperName</h5>
+            <h5 class="mb-1" style="font-weight: bold; font-size: 1.1rem; text-transform: uppercase;">
+                @Model.PaperName
+                @if (!string.IsNullOrEmpty(Model.SetName))
+                {
+                    <span> - SET @Model.SetName</span>
+                }
+            </h5>
             <div style="border-bottom: 2px solid #000; margin: 10px 0;"></div>
         </div>
 
@@ -60,6 +66,22 @@
                 <div class="mb-4">
                     <h5 class="mb-3" style="font-weight: bold; font-size: 1.05rem; text-transform: uppercase; border-bottom: 1px dashed #000; padding-bottom: 4px;">
                         @group.Key
+                        @{
+                            var patternSection = Model.Pattern?.Sections?.FirstOrDefault(s => s.SectionName == group.Key);
+                            if (patternSection != null)
+                            {
+                                <span class="text-lowercase" style="font-size: 0.9rem; font-weight: normal; font-family: 'Arial', sans-serif; display: inline-block; margin-left: 8px;">
+                                    @if (patternSection.AttemptQuestions < patternSection.QuestionCount)
+                                    {
+                                        <span>(Answer any @patternSection.AttemptQuestions out of @patternSection.QuestionCount questions)</span>
+                                    }
+                                    else
+                                    {
+                                        <span>(Answer all @patternSection.QuestionCount questions)</span>
+                                    }
+                                </span>
+                            }
+                        }
                     </h5>
 
                     <ol style="list-style-type: decimal; padding-left: 20px;">
@@ -72,11 +94,32 @@
                                 <div class="d-flex justify-content-between align-items-start">
                                     <div style="flex-grow: 1; padding-right: 20px;">
                                         @q.QuestionText
+
+                                        @if (User.IsInRole("SuperAdmin") || User.IsInRole("Admin") || User.IsInRole("GlobalAdmin"))
+                                        {
+                                            <div class="d-print-none mt-2">
+                                                <form asp-action="ShuffleQuestion" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="paperId" value="@Model.Id" />
+                                                    <input type="hidden" name="questionId" value="@q.QuestionId" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.75rem;" onclick="return confirm('Are you sure you want to shuffle this question?');">
+                                                        <i class="bi bi-shuffle me-1"></i>Shuffle
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        }
                                     </div>
                                     <div style="flex-shrink: 0; font-weight: bold;">
                                         (@pq.MarksPerQuestion)
                                     </div>
                                 </div>
+
+                                @if (!string.IsNullOrEmpty(q.DiagramPath))
+                                {
+                                    <div class="mt-2 mb-2">
+                                        <img src="@q.DiagramPath" alt="Question Diagram" class="img-fluid rounded border bg-white shadow-xs" style="max-height: 180px; object-fit: contain;" />
+                                    </div>
+                                }
 
                                 @if (string.Equals(q.QuestionType, "MCQ", StringComparison.OrdinalIgnoreCase))
                                 {
@@ -101,3 +144,5 @@
         </div>
     </div>
 </div>
+
+

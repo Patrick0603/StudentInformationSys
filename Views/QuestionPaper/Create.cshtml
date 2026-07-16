@@ -48,6 +48,18 @@
                     <div class="form-text">Will be displayed exactly as entered on the paper header.</div>
                 </div>
 
+                <div class="mb-3">
+                    <label class="form-label" for="numberOfSets">Number of Sets</label>
+                    <select name="numberOfSets" id="numberOfSets" class="form-select">
+                        <option value="1" selected>1 Set (No Set Badge)</option>
+                        <option value="2">2 Sets (Set A, Set B)</option>
+                        <option value="3">3 Sets (Set A, Set B, Set C)</option>
+                        <option value="4">4 Sets (Set A, Set B, Set C, Set D)</option>
+                        <option value="5">5 Sets (Set A, Set B, Set C, Set D, Set E)</option>
+                    </select>
+                    <div class="form-text">Generate multiple unique sets from the same template.</div>
+                </div>
+
                 <div class="d-flex gap-2 justify-content-end mt-4">
                     <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
                     <button type="submit" class="btn btn-primary">
