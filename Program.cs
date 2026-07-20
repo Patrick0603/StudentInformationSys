@@ -3,6 +3,11 @@ using Microsoft.EntityFrameworkCore;
 using StudentInformationSys.Data;
 using StudentInformationSys.Models;
 using StudentInformationSys.Services;
+using StudentInformationSys.Services.Api;
+using StudentInformationSys.Authentication;
+using Scalar.AspNetCore;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
 
 public partial class Program
 {
@@ -54,6 +59,36 @@ public partial class Program
         builder.Services.AddScoped<PdfGenerationService>();
         builder.Services.AddScoped<PaperGenerationService>();
 
+        // Student API Services & Security
+        builder.Services.AddScoped<IStudentApiService, StudentApiService>();
+        builder.Services.AddAuthentication()
+            .AddScheme<ApiKeyAuthenticationOptions, ApiKeyAuthenticationHandler>(
+                ApiKeyAuthenticationOptions.DefaultScheme, options => { });
+
+        builder.Services.AddProblemDetails();
+        builder.Services.AddOpenApi();
+
+        builder.Services.AddCors(options =>
+        {
+            options.AddPolicy("ThirdPartyApiCorsPolicy", policy =>
+            {
+                policy.AllowAnyOrigin()
+                      .AllowAnyHeader()
+                      .WithMethods("GET");
+            });
+        });
+
+        builder.Services.AddRateLimiter(options =>
+        {
+            options.AddFixedWindowLimiter("ApiFixedWindow", opt =>
+            {
+                opt.Window = TimeSpan.FromMinutes(1);
+                opt.PermitLimit = 60;
+                opt.QueueLimit = 0;
+            });
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+        });
+
         builder.Services.AddControllersWithViews();
 
         var app = builder.Build();
@@ -66,12 +101,18 @@ public partial class Program
         }
 
         app.UseHttpsRedirection();
+        app.UseCors("ThirdPartyApiCorsPolicy");
+        app.UseRateLimiter();
         app.UseRouting();
 
         app.UseAuthentication();
         app.UseAuthorization();
 
+        app.MapOpenApi();
+        app.MapScalarApiReference();
+
         app.MapStaticAssets();
+
 
         app.MapControllerRoute(
             name: "default",
@@ -87,7 +128,21 @@ public partial class Program
                 var context = services.GetRequiredService<ApplicationDbContext>();
                 await context.Database.MigrateAsync();
 
+                // Ensure default test API client is seeded for API testing
+                if (!await context.ApiClients.AnyAsync())
+                {
+                    context.ApiClients.Add(new ApiClient
+                    {
+                        ClientName = "Test Third-Party Client",
+                        ApiKeyHash = StudentInformationSys.Authentication.ApiKeyAuthenticationHandler.HashApiKey("TEST-API-KEY-12345"),
+                        IsActive = true,
+                        CreatedAt = DateTime.UtcNow
+                    });
+                    await context.SaveChangesAsync();
+                }
+
                 var configuration = services.GetRequiredService<IConfiguration>();
+
                 if (configuration.GetValue<bool>("SeedDatabase", true))
                 {
                     var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();

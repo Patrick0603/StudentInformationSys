@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using StudentInformationSys.Data;
 using StudentInformationSys.Models;
@@ -29,22 +30,45 @@ namespace StudentInformationSys.Services
             PaperPatternSection sectionRule,
             List<int> excludedQuestionIds)
         {
-            var query = _context.Questions
-                .Include(q => q.QuestionBank)
-                .Where(q => q.IsActive 
-                            && q.QuestionBank!.SubjectId == subjectId);
+            string? difficultiesString = null;
+            if (!string.IsNullOrWhiteSpace(sectionRule.DifficultyDistribution))
+            {
+                if (sectionRule.DifficultyDistribution.Contains(":"))
+                {
+                    var allowedDiffs = sectionRule.DifficultyDistribution
+                        .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                        .Select(part => part.Split(':')[0].Trim().ToLower())
+                        .Select(d => d == "med" ? "medium" : d)
+                        .ToList();
+                    difficultiesString = string.Join(",", allowedDiffs);
+                }
+                else
+                {
+                    var allowedDiffs = sectionRule.DifficultyDistribution
+                        .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                        .Select(d => d.Trim().ToLower())
+                        .ToList();
+                    difficultiesString = string.Join(",", allowedDiffs);
+                }
+            }
 
+            string? excludedString = null;
             if (excludedQuestionIds != null && excludedQuestionIds.Any())
             {
-                query = query.Where(q => !excludedQuestionIds.Contains(q.QuestionId));
+                excludedString = string.Join(",", excludedQuestionIds);
             }
 
-            if (!string.Equals(sectionRule.QuestionType, "All", StringComparison.OrdinalIgnoreCase))
+            string? btLevelsString = null;
+            if (!string.IsNullOrWhiteSpace(sectionRule.BTLevelDistribution))
             {
-                query = query.Where(q => q.QuestionType == sectionRule.QuestionType);
+                var allowedBTs = sectionRule.BTLevelDistribution
+                    .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                    .Select(b => b.Trim().ToLower())
+                    .ToList();
+                btLevelsString = string.Join(",", allowedBTs);
             }
 
-            // Syllabus Unit filter
+            string? syllabusUnitIdsString = null;
             if (!string.IsNullOrWhiteSpace(sectionRule.SyllabusUnitIds))
             {
                 var allowedUnitIds = sectionRule.SyllabusUnitIds
@@ -55,65 +79,21 @@ namespace StudentInformationSys.Services
                     })
                     .Where(val => val > 0)
                     .ToList();
-
-                if (allowedUnitIds.Any())
-                {
-                    query = query.Where(q => q.SyllabusUnitId.HasValue && allowedUnitIds.Contains(q.SyllabusUnitId.Value));
-                }
+                syllabusUnitIdsString = string.Join(",", allowedUnitIds);
             }
 
-            var matchingQuestions = await query.ToListAsync();
+            var subjectIdParam = new SqlParameter("@SubjectId", subjectId);
+            var questionTypeParam = new SqlParameter("@QuestionType", sectionRule.QuestionType ?? "All");
+            var syllabusUnitIdsParam = new SqlParameter("@SyllabusUnitIds", syllabusUnitIdsString ?? (object)DBNull.Value);
+            var btLevelsParam = new SqlParameter("@BTLevels", btLevelsString ?? (object)DBNull.Value);
+            var difficultiesParam = new SqlParameter("@Difficulties", difficultiesString ?? (object)DBNull.Value);
+            var excludedParam = new SqlParameter("@ExcludedQuestionIds", excludedString ?? (object)DBNull.Value);
 
-            // BT Levels filter
-            if (!string.IsNullOrWhiteSpace(sectionRule.BTLevelDistribution))
-            {
-                var allowedBTs = sectionRule.BTLevelDistribution
-                    .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
-                    .Select(b => b.Trim().ToLower())
-                    .ToList();
-
-                if (allowedBTs.Any())
-                {
-                    matchingQuestions = matchingQuestions
-                        .Where(q => q.BTLevel != null && allowedBTs.Contains(q.BTLevel.Trim().ToLower()))
-                        .ToList();
-                }
-            }
-
-            // Difficulty filter
-            if (!string.IsNullOrWhiteSpace(sectionRule.DifficultyDistribution))
-            {
-                if (sectionRule.DifficultyDistribution.Contains(":"))
-                {
-                    var allowedDiffs = sectionRule.DifficultyDistribution
-                        .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
-                        .Select(part => part.Split(':')[0].Trim().ToLower())
-                        .ToList();
-                    
-                    for (int i = 0; i < allowedDiffs.Count; i++)
-                    {
-                        if (allowedDiffs[i] == "med") allowedDiffs[i] = "medium";
-                    }
-
-                    matchingQuestions = matchingQuestions
-                        .Where(q => q.Difficulty != null && allowedDiffs.Contains(q.Difficulty.Trim().ToLower()))
-                        .ToList();
-                }
-                else
-                {
-                    var allowedDiffs = sectionRule.DifficultyDistribution
-                        .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
-                        .Select(d => d.Trim().ToLower())
-                        .ToList();
-
-                    if (allowedDiffs.Any())
-                    {
-                        matchingQuestions = matchingQuestions
-                            .Where(q => q.Difficulty != null && allowedDiffs.Contains(q.Difficulty.Trim().ToLower()))
-                            .ToList();
-                    }
-                }
-            }
+            var matchingQuestions = await _context.Questions
+                .FromSqlRaw("EXEC sp_GetMatchingQuestions @SubjectId, @QuestionType, @SyllabusUnitIds, @BTLevels, @Difficulties, @ExcludedQuestionIds",
+                    subjectIdParam, questionTypeParam, syllabusUnitIdsParam, btLevelsParam, difficultiesParam, excludedParam)
+                .Include(q => q.QuestionBank)
+                .ToListAsync();
 
             return matchingQuestions;
         }

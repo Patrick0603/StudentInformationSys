@@ -44,6 +44,21 @@ namespace StudentInformationSys.Data
                     await userManager.AddToRoleAsync(superAdmin, "SuperAdmin");
             }
 
+            // Seed default test API Client for third-party API testing
+            if (!await context.ApiClients.AnyAsync())
+            {
+                context.ApiClients.Add(new ApiClient
+                {
+                    ClientName = "Test Third-Party Client",
+                    ApiKeyHash = StudentInformationSys.Authentication.ApiKeyAuthenticationHandler.HashApiKey("TEST-API-KEY-12345"),
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow
+                });
+                await context.SaveChangesAsync();
+            }
+
+
+
             var college = await context.Colleges.FirstOrDefaultAsync(c => c.Code == "COEP");
             if (college == null)
             {

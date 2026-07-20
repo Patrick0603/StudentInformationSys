@@ -31,10 +31,16 @@ namespace StudentInformationSys.Data
         public DbSet<GeneratedPaper> GeneratedPapers { get; set; }
         public DbSet<GeneratedPaperQuestion> GeneratedPaperQuestions { get; set; }
         public DbSet<QuestionPaperTemplate> QuestionPaperTemplates { get; set; }
+        public DbSet<ApiClient> ApiClients { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+
+            builder.Entity<ApiClient>()
+                .HasIndex(a => a.ApiKeyHash)
+                .IsUnique();
+
 
             // College -> Departments
             builder.Entity<Department>()
